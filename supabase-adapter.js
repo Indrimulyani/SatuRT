@@ -83,19 +83,30 @@
     } catch (_e) {}
   }
 
-  async function loadBootstrap() {
-    const { data: { user: authUser }, error: authErr } = await sb.auth.getUser();
-    if (authErr || !authUser) throw new Error('AUTH_REQUIRED: Silakan masuk terlebih dahulu.');
+  async function loadBootstrap(knownAuthUser) {
+    let authUser = knownAuthUser || null;
+    if (!authUser) {
+      const { data: sessionData } = await sb.auth.getSession();
+      if (sessionData && sessionData.session && sessionData.session.user) {
+        authUser = sessionData.session.user;
+      } else {
+        const { data: userData, error: authErr } = await sb.auth.getUser();
+        if (authErr || !userData || !userData.user) throw new Error('AUTH_REQUIRED: Silakan masuk terlebih dahulu.');
+        authUser = userData.user;
+      }
+    }
 
+    const emailLower = (authUser.email || '').toLowerCase();
     const [
       profRes, rolesRes, myRolesRes, settingsRes,
       lettersRes, reportsRes, wargaRes, membersRes,
       paymentsRes, ledgerRes, annRes, eventsRes,
-      facRes, bookRes, invRes, notifRes, auditRes, bkpRes
+      facRes, bookRes, invRes, notifRes, auditRes, bkpRes,
+      allProfRes, allUrRes
     ] = await Promise.all([
       sb.from('profiles').select('*').eq('user_id', authUser.id).single(),
       sb.from('roles').select('*'),
-      sb.from('user_roles').select('role_id').eq('email', (authUser.email || '').toLowerCase()),
+      sb.from('user_roles').select('role_id').eq('email', emailLower),
       sb.from('settings').select('*'),
       sb.from('letters').select('*').order('created_at', { ascending: false }),
       sb.from('reports').select('*').order('created_at', { ascending: false }),
@@ -110,7 +121,9 @@
       sb.from('inventory').select('*').order('updated_at', { ascending: false }),
       sb.from('notifications').select('*').order('created_at', { ascending: false }).limit(50),
       sb.from('audit_log').select('*').order('timestamp', { ascending: false }).limit(150),
-      sb.from('backups').select('*').order('created_at', { ascending: false })
+      sb.from('backups').select('*').order('created_at', { ascending: false }),
+      sb.from('profiles').select('user_id,email,full_name,unit,active'),
+      sb.from('user_roles').select('email,role_id')
     ]);
 
     if (profRes.error || !profRes.data) {
@@ -151,17 +164,13 @@
 
     let usersList = [];
     if (canSet) {
-      const [allProf, allUr] = await Promise.all([
-        sb.from('profiles').select('user_id,email,full_name,unit,active'),
-        sb.from('user_roles').select('email,role_id')
-      ]);
       const roleMapByEmail = {};
-      (allUr.data || []).forEach((ur) => {
+      (allUrRes.data || []).forEach((ur) => {
         const em = String(ur.email || '').toLowerCase();
         if (!roleMapByEmail[em]) roleMapByEmail[em] = [];
         roleMapByEmail[em].push(ur.role_id);
       });
-      usersList = (allProf.data || []).map((u) => ({
+      usersList = (allProfRes.data || []).map((u) => ({
         id: u.user_id, email: u.email, name: u.full_name, unit: u.unit,
         active: u.active !== false, roleIds: roleMapByEmail[(u.email || '').toLowerCase()] || []
       }));
@@ -257,11 +266,23 @@
         }
         throw new Error(msg || 'Gagal masuk ke SatuRT.');
       }
-      await sb.from('profiles').update({ last_login_at: new Date().toISOString() }).eq('user_id', data.user.id);
+      // Update last_login_at di background agar tidak memblokir waktu masuk ke Dashboard
+      sb.from('profiles').update({ last_login_at: new Date().toISOString() }).eq('user_id', data.user.id).then(() => {}, () => {});
+
+      if (p.includeBootstrap) {
+        const bootstrap = await loadBootstrap(data.user);
+        const mustChange = Boolean(bootstrap.user && bootstrap.user.mustChangePassword);
+        return {
+          token: data.session.access_token,
+          user: { email: data.user.email, name: bootstrap.user.name, mustChangePassword: mustChange },
+          bootstrap: mustChange ? undefined : bootstrap
+        };
+      }
       const { data: profRow } = await sb.from('profiles').select('must_change_password,email,full_name').eq('user_id', data.user.id).single();
-      const res = { token: data.session.access_token, user: { email: data.user.email, name: profRow ? profRow.full_name : data.user.email, mustChangePassword: Boolean(profRow && profRow.must_change_password) } };
-      if (p.includeBootstrap && !res.user.mustChangePassword) res.bootstrap = await loadBootstrap();
-      return res;
+      return {
+        token: data.session.access_token,
+        user: { email: data.user.email, name: profRow ? profRow.full_name : data.user.email, mustChangePassword: Boolean(profRow && profRow.must_change_password) }
+      };
     },
 
     async apiRegister(p) {
@@ -280,7 +301,7 @@
         phone: p.phone || '', residency_status: p.residencyStatus || 'Tetap'
       }).eq('user_id', data.user.id);
       const res = { token: data.session.access_token, user: { email: data.user.email, name: p.fullName } };
-      if (p.includeBootstrap) res.bootstrap = await loadBootstrap();
+      if (p.includeBootstrap) res.bootstrap = await loadBootstrap(data.user);
       return res;
     },
 
