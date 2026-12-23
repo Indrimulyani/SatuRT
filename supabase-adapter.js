@@ -359,17 +359,45 @@
       const { data, error } = await sb.auth.signUp({
         email: String(p.email).trim().toLowerCase(),
         password: String(p.password),
-        options: { data: { full_name: p.fullName, unit: p.unit, phone: p.phone, nik: p.nik, kk_number: p.kkNumber } }
+        options: {
+          data: {
+            full_name: p.fullName || '',
+            unit: p.unit || '-',
+            phone: p.phone || '',
+            nik: p.nik || '',
+            kk_number: p.kkNumber || '',
+            family_role: p.familyRole || 'Kepala Keluarga',
+            birth_place: p.birthPlace || '',
+            birth_date: p.birthDate || '',
+            gender: p.gender || 'Laki-laki',
+            religion: p.religion || 'Islam',
+            occupation: p.occupation || '',
+            marital_status: p.maritalStatus || 'Belum Menikah',
+            education: p.education || 'SMA / SMK',
+            residency_status: p.residencyStatus || 'Tetap'
+          }
+        }
       });
       if (error) throw new Error(error.message || 'Gagal mendaftar akun.');
       if (!data.session) throw new Error('Registrasi berhasil! Cek email Anda untuk konfirmasi sebelum masuk (atau matikan Confirm Email di Supabase Auth untuk login instan).');
-      await sb.from('profiles').update({
-        full_name: p.fullName, short_name: String(p.fullName).split(/\s+/)[0], unit: p.unit,
-        nik: p.nik || '', kk_number: p.kkNumber || '', birth_place: p.birthPlace || '',
-        birth_date: p.birthDate || null, gender: p.gender || '', religion: p.religion || '',
-        occupation: p.occupation || '', marital_status: p.maritalStatus || '', education: p.education || '',
-        phone: p.phone || '', residency_status: p.residencyStatus || 'Tetap'
+      const { error: profErr } = await sb.from('profiles').update({
+        full_name: p.fullName,
+        short_name: String(p.fullName).split(/\s+/)[0],
+        unit: p.unit,
+        nik: p.nik || '',
+        kk_number: p.kkNumber || '',
+        birth_place: p.birthPlace || '',
+        birth_date: p.birthDate || null,
+        gender: p.gender || 'Laki-laki',
+        religion: p.religion || 'Islam',
+        occupation: p.occupation || '',
+        marital_status: p.maritalStatus || 'Belum Menikah',
+        education: p.education || 'SMA / SMK',
+        phone: p.phone || '',
+        residency_status: p.residencyStatus || 'Tetap',
+        updated_at: new Date().toISOString()
       }).eq('user_id', data.user.id);
+      if (profErr) console.warn('[SatuRT] Gagal memperbarui profil lengkap saat registrasi:', profErr.message);
       const res = { token: data.session.access_token, user: { email: data.user.email, name: p.fullName } };
       if (p.includeBootstrap) res.bootstrap = await loadBootstrap(data.user);
       return res;
