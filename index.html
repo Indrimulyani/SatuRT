@@ -1927,10 +1927,67 @@
       .profile-pill { padding: 4px; }
     }
 
+    .ml-list { display: none; flex-direction: column; gap: 8px; }
+    .ml-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--surface-subtle);
+      min-width: 0;
+      transition: background var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+    }
+    .ml-row.is-clickable { cursor: pointer; }
+    .ml-row.is-clickable:active { transform: scale(0.99); background: #EAEAEA; }
+    .ml-ico {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #EAEAEA;
+      color: #4A4A4A;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .ml-ico svg { width: 18px; height: 18px; stroke-width: 2.1; }
+    .ml-ico.is-in { background: #E3F3F0; color: var(--brand-700); }
+    .ml-ico.is-warn { background: #FBECE7; color: var(--sec-600); }
+    .ml-ico.is-info { background: #E7F0FD; color: #1D56B8; }
+    .ml-ico.is-out { background: #EAEAEA; color: #4A4A4A; }
+    .ml-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .ml-title { font-size: 13.5px; font-weight: 700; color: var(--text-primary); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ml-sub { font-size: 12px; font-weight: 500; color: var(--text-muted); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ml-side { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; max-width: 46%; }
+    .ml-val { font-size: 13.5px; font-weight: 800; color: var(--text-primary); line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .ml-val.is-in { color: var(--brand-700); }
+    .ml-val.is-out { color: var(--sec-800); }
+    .ml-meta { font-size: 11.5px; font-weight: 500; color: var(--text-muted); line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .ml-act-wrap { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 16px; background: var(--surface-subtle); }
+    .ml-act-wrap .ml-row { padding: 0; background: transparent; border-radius: 0; }
+    .ml-act-wrap .ml-row.is-clickable:active { background: transparent; }
+    .ml-act-foot { display: flex; justify-content: flex-end; padding-top: 8px; border-top: 1px solid var(--border-hairline); }
+
     @media (max-width: 767px) {
       .shell { padding: 12px 14px 86px; gap: 14px; }
       .search-wrap, .info-btn-wrap { display: none; }
+      .inline-breadcrumb { display: none !important; }
       .greeting-title { font-size: 23px; }
+      .greeting-row > div:not(:first-child) {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+      }
+      .greeting-row > div:not(:first-child) > .btn-pill {
+        width: 100%;
+        justify-content: center;
+        padding-left: 10px;
+        padding-right: 10px;
+        white-space: nowrap;
+        font-size: 13px;
+      }
+      .greeting-row > div:not(:first-child) > .btn-pill:only-child { grid-column: 1 / -1; }
       .finexy-grid { grid-template-columns: 1fr; gap: 14px; }
       .g-col-4, .g-col-8, .finexy-grid .chart-col { grid-column: span 1; }
       .card { padding: 16px; }
@@ -1938,71 +1995,9 @@
       .kpi-tile { padding: 14px; min-height: 118px; }
       .mini-cards-3 { grid-template-columns: 1fr 1fr; }
       .mini-cards-3 .mini-card:last-child { grid-column: span 2; }
-      .table-scroll.has-mobile-cards { display: none; }
-      .table-scroll:not(.has-mobile-cards) { display: block; overflow-x: visible; }
-      .table-scroll:not(.has-mobile-cards) .fx-table,
-      .table-scroll:not(.has-mobile-cards) .fx-table tbody { display: block; width: 100%; min-width: 0; }
-      .table-scroll:not(.has-mobile-cards) .fx-table thead { display: none; }
-      .table-scroll:not(.has-mobile-cards) .fx-table tbody tr {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        padding: 13px 14px;
-        margin-bottom: 10px;
-        border-radius: 14px;
-        background: var(--surface-subtle);
-        border: 0;
-        height: auto;
-      }
-      .table-scroll:not(.has-mobile-cards) .fx-table tbody tr:last-child { margin-bottom: 0; }
-      .table-scroll:not(.has-mobile-cards) .fx-table tbody td {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 0;
-        border: 0;
-        background: transparent;
-        text-align: right;
-        min-height: 0;
-        width: 100%;
-        font-size: 13px;
-        white-space: normal;
-      }
-      .table-scroll:not(.has-mobile-cards) .fx-table tbody td > span.act-title,
-      .table-scroll:not(.has-mobile-cards) .fx-table tbody td > span.act-sub { display: block; text-align: right; }
-      .table-scroll:not(.has-mobile-cards) .fx-table tbody td:has(> .act-title) {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
-        column-gap: 12px;
-        row-gap: 2px;
-        align-items: baseline;
-      }
-      .table-scroll:not(.has-mobile-cards) .fx-table tbody td:has(> .act-title)::before { grid-row: 1 / span 2; align-self: center; }
-      .table-scroll:not(.has-mobile-cards) .fx-table tbody td:has(> .act-title) > .act-title,
-      .table-scroll:not(.has-mobile-cards) .fx-table tbody td:has(> .act-title) > .act-sub { grid-column: 2; justify-self: end; text-align: right; }
-      .table-scroll:not(.has-mobile-cards) .fx-table tbody td[data-label]:not([colspan])::before {
-        content: attr(data-label);
-        font-size: 12px;
-        font-weight: 600;
-        color: var(--text-muted);
-        text-align: left;
-        flex-shrink: 0;
-      }
-      .table-scroll:not(.has-mobile-cards) .fx-table tbody td[colspan] {
-        display: block;
-        text-align: center;
-        padding: 0;
-      }
-      .table-scroll:not(.has-mobile-cards) .fx-table tbody td[colspan]::before { display: none; }
-      .table-scroll:not(.has-mobile-cards) .fx-table tbody td[data-label="Aksi"] {
-        padding-top: 9px;
-        margin-top: 2px;
-        border-top: 1px solid var(--border-hairline);
-        justify-content: flex-end;
-      }
-      .table-scroll:not(.has-mobile-cards) .fx-table tbody td[data-label="Aksi"]::before { margin-right: auto; }
-      .mobile-cards { display: flex; }
+      .table-scroll { display: none !important; }
+      .ml-list { display: flex; }
+      .mobile-cards { display: flex; gap: 8px; }
       .table-head-bar { flex-direction: column; align-items: stretch; gap: 10px; }
       .mod-filter-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
       .mod-filter-group .pill-search { grid-column: 1 / -1; width: 100%; min-width: 0; }
@@ -5820,18 +5815,23 @@
                 </div>
 
                 <div class="mobile-cards">
-                  ${pgMeta.rows.map((r) => `
-                    <div class="mobile-row-card is-clickable-row" data-row-detail="${esc(r.id)}" tabindex="0" role="button" aria-label="Lihat detail ${esc(r.id)}">
-                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                        <span class="tabular" style="font-size:12px;font-weight:700;color:var(--text-muted);">${esc(r.id)} · ${esc(r.date)}</span>
+                  ${pgMeta.rows.map((r) => {
+                    const isDone = r.status === 'done';
+                    const isProg = r.status === 'progress';
+                    const tone = isDone ? 'is-in' : (isProg ? 'is-info' : (r.kind === 'laporan' ? 'is-warn' : 'is-in'));
+                    return `
+                    <div class="ml-row is-clickable" data-row-detail="${esc(r.id)}" tabindex="0" role="button" aria-label="Lihat detail ${esc(r.id)}">
+                      <span class="ml-ico ${tone}" aria-hidden="true">${r.kind === 'surat' ? ICONS.file : ICONS.alert}</span>
+                      <div class="ml-main">
+                        <span class="ml-title">${esc(r.title)}</span>
+                        <span class="ml-sub">${esc(r.actor)} · ${esc(r.loc)}</span>
+                      </div>
+                      <div class="ml-side">
                         ${statusBadge(r.status)}
+                        <span class="ml-meta">${esc(r.date)}</span>
                       </div>
-                      <div>
-                        <strong style="font-size:14px;font-weight:700;">${esc(r.title)}</strong>
-                        <div style="font-size:12.5px;color:var(--text-muted);">${esc(r.actor)} · ${esc(r.loc)}</div>
-                      </div>
-                    </div>
-                  `).join('')}
+                    </div>`;
+                  }).join('')}
                 </div>
               `}
             </div>
@@ -6091,17 +6091,210 @@
         document.getElementById('goFormBtn').addEventListener('click', () => navigate('surat-baru'));
         document.getElementById('goDashBtn').addEventListener('click', () => navigate('dashboard'));
       }
-      // Label kolom otomatis untuk tampilan card responsif mobile di seluruh tabel sub-modul
-      if (area) {
-        area.querySelectorAll('.table-scroll:not(.has-mobile-cards) .fx-table').forEach((tbl) => {
-          const headers = Array.from(tbl.querySelectorAll('thead th')).map((th) => th.textContent.trim());
-          tbl.querySelectorAll('tbody tr').forEach((tr) => {
-            tr.querySelectorAll('td').forEach((td, i) => {
-              if (!td.hasAttribute('colspan') && headers[i]) td.setAttribute('data-label', headers[i]);
+      // Bangun baris mobile ringkas bergaya Referensi (Ikon | Judul + Sub | Nilai/Status + Tanggal) untuk seluruh 10 tabel sub-modul
+      if (area) hydrateCompactMobileLists(area);
+    }
+
+    function hydrateCompactMobileLists(area) {
+      const arrowDownSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>';
+      const arrowUpSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>';
+      const txt = (td) => (td ? td.textContent.replace(/\s+/g, ' ').trim() : '');
+      const mainTitle = (td) => {
+        if (!td) return '-';
+        const t = td.querySelector('.act-title');
+        return t ? t.textContent.trim() : txt(td);
+      };
+      const mainSub = (td) => {
+        if (!td) return '';
+        const s = td.querySelector('.act-sub');
+        return s ? s.textContent.trim() : '';
+      };
+      const badgeHtml = (td) => {
+        if (!td) return '';
+        const b = td.querySelector('.pill-badge');
+        return b ? b.outerHTML : `<span class="ml-val">${esc(txt(td))}</span>`;
+      };
+      const statusTone = (label) => {
+        const s = String(label || '').toLowerCase();
+        if (s.includes('selesai') || s.includes('lunas') || s.includes('baik') || s.includes('tetap') || s.includes('disetujui')) return 'is-in';
+        if (s.includes('proses')) return 'is-info';
+        if (s.includes('menunggu') || s.includes('tolak') || s.includes('servis') || s.includes('perbaikan') || s.includes('kontrak')) return 'is-warn';
+        return 'is-out';
+      };
+
+      area.querySelectorAll('.table-scroll:not(.has-mobile-cards)').forEach((wrap) => {
+        const prev = wrap.nextElementSibling;
+        if (prev && prev.classList.contains('ml-list')) prev.remove();
+        const tbl = wrap.querySelector('.fx-table');
+        if (!tbl) return;
+        const heads = Array.from(tbl.querySelectorAll('thead th')).map((th) => th.textContent.trim().toLowerCase());
+        const key = heads.join('|');
+        const listEl = document.createElement('div');
+        listEl.className = 'ml-list';
+
+        const rows = Array.from(tbl.querySelectorAll('tbody tr'));
+        rows.forEach((tr) => {
+          const tds = Array.from(tr.querySelectorAll('td'));
+          if (tds.length === 1 && tds[0].hasAttribute('colspan')) {
+            const emptyDiv = document.createElement('div');
+            emptyDiv.innerHTML = tds[0].innerHTML;
+            listEl.appendChild(emptyDiv);
+            return;
+          }
+          let icon = ICONS.file;
+          let tone = 'is-out';
+          let title = '-';
+          let sub = '';
+          let rightTop = '';
+          let rightBottom = '';
+          let valCls = '';
+          let inlineActionBtn = null;
+
+          if (key.includes('keterangan') && key.includes('nominal')) {
+            // Buku Kas: [Kode, Tanggal, Keterangan, Akun, Kategori, Nominal]
+            const nom = txt(tds[5]);
+            const isIn = nom.startsWith('+');
+            icon = isIn ? arrowDownSvg : arrowUpSvg;
+            tone = isIn ? 'is-in' : 'is-out';
+            valCls = isIn ? 'is-in' : 'is-out';
+            title = mainTitle(tds[2]);
+            sub = [txt(tds[3]), txt(tds[4])].filter(Boolean).join(' · ');
+            rightTop = `<span class="ml-val ${valCls}">${esc(nom)}</span>`;
+            rightBottom = esc(txt(tds[1]));
+          } else if (key.includes('periode') && key.includes('nominal')) {
+            // Verifikasi Iuran: [Kode, Warga, Periode, Metode, Nominal, Status, Aksi]
+            const st = txt(tds[5]);
+            tone = statusTone(st);
+            icon = tone === 'is-in' ? ICONS.checkCircle : ICONS.clock;
+            title = mainTitle(tds[1]);
+            sub = [txt(tds[3]), txt(tds[2])].filter(Boolean).join(' · ');
+            rightTop = `<span class="ml-val">${esc(txt(tds[4]))}</span>`;
+            rightBottom = badgeHtml(tds[5]);
+            inlineActionBtn = tds[6] ? tds[6].querySelector('button') : null;
+          } else if (key.includes('jenis surat')) {
+            // Surat-Menyurat: [Kode, Jenis Surat, Pemohon, Status, Tanggal, Aksi]
+            const st = txt(tds[3]);
+            tone = statusTone(st);
+            icon = ICONS.file;
+            title = mainTitle(tds[1]);
+            sub = [txt(tds[2]), mainSub(tds[1])].filter(Boolean).join(' · ');
+            rightTop = badgeHtml(tds[3]);
+            rightBottom = esc(txt(tds[4]));
+          } else if (key.includes('kepala keluarga')) {
+            // Data Warga (Per KK): [ID KK, Kepala Keluarga, No. KK, Kontak, Jiwa, Hunian, Aksi]
+            const st = txt(tds[5]);
+            tone = statusTone(st);
+            icon = ICONS.users;
+            title = mainTitle(tds[1]);
+            sub = [mainSub(tds[1]), txt(tds[4])].filter(Boolean).join(' · ');
+            rightTop = badgeHtml(tds[5]);
+            rightBottom = esc(txt(tds[2]).slice(-6) ? `KK ···${txt(tds[2]).slice(-6)}` : '');
+            inlineActionBtn = tds[6] ? tds[6].querySelector('button') : null;
+          } else if (key.includes('nik / no. kk')) {
+            // Data Warga (Daftar Jiwa): [ID, Nama & Hubungan, NIK / KK, TTL, Pekerjaan, Blok/Hunian, Aksi]
+            const st = mainSub(tds[5]) || txt(tds[5]);
+            tone = statusTone(st);
+            icon = ICONS.user;
+            title = mainTitle(tds[1]);
+            sub = [mainSub(tds[1]), mainTitle(tds[5])].filter(Boolean).join(' · ');
+            rightTop = (tds[5] && tds[5].querySelector('.pill-badge')) ? tds[5].querySelector('.pill-badge').outerHTML : esc(st);
+            rightBottom = esc(mainTitle(tds[4]));
+          } else if (key.includes('laporan')) {
+            // Pelaporan: [Kode, Laporan & Lokasi, Pelapor, Status, Tanggal, Aksi]
+            const st = txt(tds[3]);
+            tone = statusTone(st);
+            icon = ICONS.alert;
+            title = mainTitle(tds[1]);
+            sub = [txt(tds[2]), mainSub(tds[1])].filter(Boolean).join(' · ');
+            rightTop = badgeHtml(tds[3]);
+            rightBottom = esc(txt(tds[4]));
+          } else if (key.includes('fasilitas')) {
+            // Peminjaman Fasilitas: [Kode, Fasilitas, Pemohon, Tanggal & Sesi, Status, Aksi]
+            const st = txt(tds[4]);
+            tone = statusTone(st);
+            icon = ICONS.home;
+            title = mainTitle(tds[1]);
+            sub = [txt(tds[2]), mainSub(tds[3])].filter(Boolean).join(' · ');
+            rightTop = badgeHtml(tds[4]);
+            rightBottom = esc(mainTitle(tds[3]));
+            inlineActionBtn = tds[5] ? tds[5].querySelector('button') : null;
+          } else if (key.includes('nama barang')) {
+            // Inventaris: [Kode, Nama Barang, Kategori, Jumlah, Lokasi, Kondisi]
+            const st = txt(tds[5]);
+            tone = statusTone(st);
+            icon = ICONS.box;
+            title = mainTitle(tds[1]);
+            sub = [txt(tds[2]), txt(tds[4])].filter(Boolean).join(' · ');
+            rightTop = `<span class="ml-val">${esc(txt(tds[3]))}</span>`;
+            rightBottom = badgeHtml(tds[5]);
+          } else if (key.includes('aktor') && key.includes('modul')) {
+            // Audit Log: [Waktu, Aktor, Aksi, Modul, Target, Detail]
+            tone = 'is-info';
+            icon = ICONS.shield;
+            title = txt(tds[5]) || txt(tds[2]);
+            sub = [txt(tds[1]), txt(tds[3])].filter(Boolean).join(' · ');
+            rightTop = badgeHtml(tds[2]);
+            rightBottom = esc(txt(tds[0]));
+          } else if (key.includes('nama file')) {
+            // Backup: [ID, Nama File, Ukuran, Oleh, Tanggal, Status]
+            tone = 'is-in';
+            icon = ICONS.database;
+            title = txt(tds[1]);
+            sub = [txt(tds[2]), txt(tds[3])].filter(Boolean).join(' · ');
+            rightTop = badgeHtml(tds[5]);
+            rightBottom = esc(txt(tds[4]));
+          } else {
+            // Fallback ringkas 3 kolom pertama
+            title = mainTitle(tds[1] || tds[0]);
+            sub = txt(tds[2]);
+            rightTop = badgeHtml(tds[3]);
+            rightBottom = esc(txt(tds[4]));
+          }
+
+          const clickable = tr.classList.contains('is-clickable-row');
+          const rowHtml = `
+            <div class="ml-row ${clickable ? 'is-clickable' : ''}" ${clickable ? 'role="button" tabindex="0"' : ''}>
+              <span class="ml-ico ${tone}" aria-hidden="true">${icon}</span>
+              <div class="ml-main">
+                <span class="ml-title">${esc(title)}</span>
+                ${sub ? `<span class="ml-sub">${esc(sub)}</span>` : ''}
+              </div>
+              <div class="ml-side">
+                ${rightTop}
+                ${rightBottom ? `<span class="ml-meta">${rightBottom}</span>` : ''}
+              </div>
+            </div>`;
+
+          let card;
+          if (inlineActionBtn) {
+            card = document.createElement('div');
+            card.className = 'ml-act-wrap';
+            card.innerHTML = `${rowHtml}<div class="ml-act-foot"></div>`;
+            const cloneBtn = inlineActionBtn.cloneNode(true);
+            cloneBtn.classList.add('btn-pill-sm');
+            cloneBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              inlineActionBtn.click();
             });
-          });
+            card.querySelector('.ml-act-foot').appendChild(cloneBtn);
+          } else {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = rowHtml.trim();
+            card = tmp.firstElementChild;
+          }
+
+          if (clickable) {
+            const rowTarget = card.classList.contains('ml-act-wrap') ? card.querySelector('.ml-row') : card;
+            const fire = () => tr.click();
+            rowTarget.addEventListener('click', fire);
+            rowTarget.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fire(); } });
+          }
+
+          listEl.appendChild(card);
         });
-      }
+
+        wrap.parentNode.insertBefore(listEl, wrap.nextSibling);
+      });
     }
 
     function bindDashboard() {
