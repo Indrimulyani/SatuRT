@@ -113,7 +113,10 @@
       sb.from('backups').select('*').order('created_at', { ascending: false })
     ]);
 
-    if (profRes.error || !profRes.data) throw new Error('ACCESS_DENIED: Profil pengguna belum tersedia.');
+    if (profRes.error || !profRes.data) {
+      const detail = profRes.error ? profRes.error.message : 'Baris profil tidak ditemukan.';
+      throw new Error(`ACCESS_DENIED: Profil pengguna belum tersedia (${detail}). Pastikan schema.sql sudah dijalankan di Supabase SQL Editor.`);
+    }
     const rolesCatalog = rolesRes.data || [];
     const user = buildUserPayload(profRes.data, rolesCatalog, (myRolesRes.data || []).map((x) => x.role_id));
     const canSet = user.permissions.includes('settings.manage');
@@ -244,7 +247,16 @@
 
     async apiLogin(p) {
       const { data, error } = await sb.auth.signInWithPassword({ email: String(p.email).trim().toLowerCase(), password: String(p.password) });
-      if (error) throw new Error('Email atau password tidak sesuai.');
+      if (error) {
+        const msg = String(error.message || '');
+        if (/email not confirmed/i.test(msg)) {
+          throw new Error('Email belum dikonfirmasi. Cek inbox email Anda, atau matikan "Confirm email" di Supabase → Authentication → Providers → Email lalu konfirmasi akun Anda.');
+        }
+        if (/invalid login credentials/i.test(msg)) {
+          throw new Error('Email atau password tidak sesuai.');
+        }
+        throw new Error(msg || 'Gagal masuk ke SatuRT.');
+      }
       await sb.from('profiles').update({ last_login_at: new Date().toISOString() }).eq('user_id', data.user.id);
       const { data: profRow } = await sb.from('profiles').select('must_change_password,email,full_name').eq('user_id', data.user.id).single();
       const res = { token: data.session.access_token, user: { email: data.user.email, name: profRow ? profRow.full_name : data.user.email, mustChangePassword: Boolean(profRow && profRow.must_change_password) } };
