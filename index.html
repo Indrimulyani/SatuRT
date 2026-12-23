@@ -803,9 +803,26 @@
       background: #EAEAEA;
     }
     .auth-bg-layer[hidden] { display: none !important; }
+    body.is-booting .auth-bg-layer,
+    body.is-booting .auth-shell { display: none !important; }
     body.is-auth-mode .bottom-nav,
     body.is-auth-mode .mobile-drawer,
     body.is-auth-mode .drawer-backdrop { display: none !important; }
+    .top-nav-skeleton {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+    }
+    .top-nav-skel-bar {
+      display: inline-block;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.14) 25%, rgba(255,255,255,0.28) 50%, rgba(255,255,255,0.14) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.25s ease-in-out infinite;
+    }
+    .top-nav-skel-bar.is-pill { width: 72px; height: 22px; background: linear-gradient(90deg, rgba(255,255,255,0.82) 25%, #FFFFFF 50%, rgba(255,255,255,0.82) 75%); background-size: 200% 100%; }
     .auth-panorama-svg,
     .auth-panorama-img {
       width: 100%;
@@ -2527,6 +2544,20 @@
 
 </head>
 <body class="is-auth-mode">
+  <script>
+    (function () {
+      try {
+        var qs = new URLSearchParams(window.location.search);
+        var hasToken = Boolean(window.localStorage.getItem('saturt_session_token'));
+        var isVerify = Boolean(qs.get('verify'));
+        var isLoginPage = qs.get('page') === 'login';
+        if ((hasToken && !isLoginPage) || isVerify) {
+          document.body.classList.remove('is-auth-mode');
+          document.body.classList.add('is-booting');
+        }
+      } catch (_e) {}
+    })();
+  </script>
 
   <!-- AUTH BACKGROUND PANORAMA (OFFLINE SVG) & AUTH SCREEN -->
   <div class="auth-bg-layer" id="authBgLayer"><!-- SatuRT — AuthBg.html: Ilustrasi Lanskap Geometris Flat Vector SVG Murni (Tajam 1080p/2K/4K/Retina, 100% Offline) -->
@@ -2795,7 +2826,7 @@
           <div class="notif-wrap">
             <button type="button" class="util-btn" id="notifToggleBtn" aria-label="Notification Center" aria-expanded="false">
               <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
-              <span class="util-count-badge" id="notifCount">2</span>
+              <span class="util-count-badge" id="notifCount" style="display:none;">0</span>
             </button>
             <div class="popover notif-popover" id="notifPopover" role="dialog" aria-label="Notifikasi">
               <div class="pop-head">
@@ -2825,10 +2856,10 @@
 
         <div class="profile-wrap">
           <button type="button" class="profile-pill" id="profileToggleBtn" aria-label="Menu akun" aria-expanded="false">
-            <span class="avatar" id="headerAvatar">DS</span>
+            <span class="avatar" id="headerAvatar">··</span>
             <span class="profile-text">
-              <span class="profile-name" id="headerName">Dimas Santoso</span>
-              <span class="profile-role" id="headerRole">Warga · Ketua RT</span>
+              <span class="profile-name" id="headerName">Memuat akun...</span>
+              <span class="profile-role" id="headerRole">Menyinkronkan data RT</span>
             </span>
             <svg class="ico-stroke ico-sm" style="color:var(--text-muted);" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
           </button>
@@ -2847,6 +2878,39 @@
 
     <main class="main-area" id="mainArea" tabindex="-1"></main>
   </div>
+  <script>
+    if (document.body.classList.contains('is-booting')) {
+      (function () {
+        var bg = document.getElementById('authBgLayer');
+        var sh = document.getElementById('authShell');
+        var app = document.getElementById('appShell');
+        var nav = document.getElementById('topPillNav');
+        var area = document.getElementById('mainArea');
+        if (bg) bg.hidden = true;
+        if (sh) sh.hidden = true;
+        if (app) app.hidden = false;
+        if (nav) {
+          nav.innerHTML = '<span class="top-nav-skeleton" aria-hidden="true">'
+            + '<span class="top-nav-skel-bar is-pill"></span>'
+            + '<span class="top-nav-skel-bar" style="width:76px;"></span>'
+            + '<span class="top-nav-skel-bar" style="width:62px;"></span>'
+            + '<span class="top-nav-skel-bar" style="width:70px;"></span>'
+            + '<span class="top-nav-skel-bar" style="width:44px;"></span>'
+            + '</span>';
+        }
+        if (area) {
+          area.innerHTML = '<div class="skeleton" style="height:36px;width:280px;margin-bottom:18px;"></div>'
+            + '<div class="finexy-grid">'
+            + '<div class="skeleton g-col-4" style="height:290px;border-radius:20px;"></div>'
+            + '<div class="skeleton g-col-4" style="height:290px;border-radius:20px;"></div>'
+            + '<div class="skeleton g-col-4 chart-col" style="height:290px;border-radius:20px;"></div>'
+            + '<div class="skeleton g-col-4" style="height:240px;border-radius:20px;"></div>'
+            + '<div class="skeleton g-col-8" style="height:240px;border-radius:20px;"></div>'
+            + '</div>';
+        }
+      })();
+    }
+  </script>
 
   <!-- TOP MENU SUB-MODULE DROPDOWN (OUTSIDE SCROLL CONTAINER TO PREVENT CLIPPING) -->
   <div class="top-nav-dropdown" id="topNavDropdown" role="menu" aria-label="Sub-modul"></div>
@@ -3771,6 +3835,7 @@
       const bg = document.getElementById('authBgLayer');
       const app = document.getElementById('appShell');
       app.hidden = true;
+      document.body.classList.remove('is-booting');
       document.body.classList.add('is-auth-mode');
       if (bg) bg.hidden = false;
       shell.hidden = false;
@@ -4256,6 +4321,7 @@
       const bg = document.getElementById('authBgLayer');
       if (bg) bg.hidden = true;
       document.body.classList.remove('is-auth-mode');
+      document.body.classList.remove('is-booting');
       document.getElementById('authShell').hidden = true;
       document.getElementById('appShell').hidden = false;
       render();
@@ -6433,9 +6499,33 @@
         if (sh) sh.hidden = true;
         if (app) app.hidden = false;
         document.body.classList.remove('is-auth-mode');
+        document.body.classList.remove('is-booting');
         render();
         return;
       }
+
+      const showBootLoading = () => {
+        const bg = document.getElementById('authBgLayer');
+        const sh = document.getElementById('authShell');
+        const app = document.getElementById('appShell');
+        const nav = document.getElementById('topPillNav');
+        const area = document.getElementById('mainArea');
+        if (bg) bg.hidden = true;
+        if (sh) sh.hidden = true;
+        if (app) app.hidden = false;
+        document.body.classList.remove('is-auth-mode');
+        document.body.classList.add('is-booting');
+        if (nav) {
+          nav.innerHTML = `<span class="top-nav-skeleton" aria-hidden="true">
+            <span class="top-nav-skel-bar is-pill"></span>
+            <span class="top-nav-skel-bar" style="width:76px;"></span>
+            <span class="top-nav-skel-bar" style="width:62px;"></span>
+            <span class="top-nav-skel-bar" style="width:70px;"></span>
+            <span class="top-nav-skel-bar" style="width:44px;"></span>
+          </span>`;
+        }
+        if (area) area.innerHTML = renderLoading();
+      };
 
       const storedToken = (typeof AuthViews !== 'undefined') ? AuthViews.getStoredToken() : '';
 
@@ -6459,7 +6549,7 @@
         return;
       }
 
-      // Live GAS: selalu tampilkan Masuk/Daftar lebih dulu jika belum memiliki token sesi aktif
+      // Live GAS/Supabase: selalu tampilkan Masuk/Daftar lebih dulu jika belum memiliki token sesi aktif
       if (!storedToken || state.page === 'login') {
         state.isAuthenticated = false;
         state.sessionToken = '';
@@ -6470,6 +6560,7 @@
 
       state.sessionToken = storedToken;
       state.dataState = 'loading';
+      showBootLoading();
       try {
         const res = await GasApi.call('apiGetBootstrap', state.sessionToken);
         applyBootstrapPayload(res);
@@ -6480,7 +6571,7 @@
         state.isAuthenticated = false;
         state.dataState = 'normal';
         if (typeof AuthViews !== 'undefined') {
-          AuthViews.error = msg.includes('ACCESS_DENIED') ? 'Email Anda belum terdaftar. Silakan daftar akun warga terlebih dahulu.' : '';
+          AuthViews.error = msg.includes('ACCESS_DENIED') ? msg : '';
           AuthViews.renderAuthScreen();
         }
       }
