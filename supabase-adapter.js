@@ -132,7 +132,7 @@
       lettersRes, reportsRes, wargaRes, membersRes,
       paymentsRes, ledgerRes, annRes, eventsRes,
       facRes, bookRes, invRes, notifRes, auditRes, bkpRes,
-      allProfRes, allUrRes
+      allProfRes, allUrRes, helpRes
     ] = await Promise.all([
       sb.from('profiles').select('*').eq('user_id', authUser.id).single(),
       sb.from('roles').select('*'),
@@ -153,7 +153,8 @@
       sb.from('audit_log').select('*').order('timestamp', { ascending: false }).limit(150),
       sb.from('backups').select('*').order('created_at', { ascending: false }),
       sb.from('profiles').select('user_id,email,full_name,unit,active'),
-      sb.from('user_roles').select('email,role_id')
+      sb.from('user_roles').select('email,role_id'),
+      sb.rpc('get_help_contacts')
     ]);
 
     if (profRes.error || !profRes.data) {
@@ -257,6 +258,9 @@
       auditLogs: (auditRes.data || []).map((l) => ({ timestamp: fmtDateId(l.timestamp), actor: l.actor_email, action: l.action, module: l.module, targetId: l.target_id, detail: l.detail })),
       backups: (bkpRes.data || []).map((b) => ({ id: b.id, fileName: b.file_name, fileUrl: b.file_url, sizeLabel: b.size_label, createdBy: b.created_by, status: b.status, date: fmtDateId(b.created_at) })),
       usersList,
+      helpContacts: (helpRes && !helpRes.error && Array.isArray(helpRes.data)) ? helpRes.data.map((h) => ({
+        roleId: h.role_id, roleName: h.role_name, name: h.full_name, phone: h.phone || '', unit: h.unit || '-'
+      })) : [],
       rolesCatalog: rolesCatalog.map((r) => ({ role_id: r.role_id, role_name: r.role_name, permissions: r.permissions_json || [] }))
     };
   }

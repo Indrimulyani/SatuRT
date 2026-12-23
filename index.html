@@ -4943,6 +4943,7 @@
         { id: 'USR-002', email: 'hendra@rt05.id', name: 'Hendra Wijaya', unit: 'Blok A1 No. 05', active: true, roleIds: ['warga', 'bendahara'] },
         { id: 'USR-003', email: 'sari@rt05.id', name: 'Sari Rahmawati', unit: 'Blok B2 No. 14', active: true, roleIds: ['warga'] }
       ],
+      helpContacts: [],
       rolesCatalog: [
         { role_id: 'warga', role_name: 'Warga', permissions: ['dashboard.view', 'surat.view', 'keuangan.view', 'komunikasi.view', 'pelaporan.view', 'kegiatan.view', 'fasilitas.view'] },
         { role_id: 'bendahara', role_name: 'Bendahara', permissions: ['dashboard.view', 'warga.view', 'keuangan.view', 'keuangan.manage', 'komunikasi.view', 'inventaris.view', 'analytics.view'] },
@@ -6448,22 +6449,53 @@
     function renderHelpContacts() {
       const box = document.getElementById('infoContactList');
       if (!box) return;
+      const head = box.closest('.help-popover')?.querySelector('.pop-head span');
       const s = state.settings || {};
-      const contacts = [
-        { role: 'Ketua RT', name: s.chairperson || 'Dimas Santoso', phone: s.phone_rt || '0812-3456-7801', icon: 'user', warm: false },
-        { role: 'Bendahara', name: s.treasurer || 'Hendra Wijaya', phone: s.phone_bendahara || '0812-3456-7802', icon: 'wallet', warm: true },
-        { role: 'Sekretaris', name: s.secretary || 'Rina Marlina', phone: s.phone_sekretaris || '0813-4455-7803', icon: 'file', warm: false },
-        { role: 'Admin SatuRT', name: s.admin_name || 'Admin RT 05', phone: s.phone_admin || '0811-2233-7800', icon: 'shield', warm: true }
-      ];
-      box.innerHTML = contacts.map((c) => `
-        <button type="button" class="help-contact-row" data-copy-phone="${esc(c.phone)}" data-copy-label="${esc(c.role)}">
-          <span class="help-contact-ico ${c.warm ? 'is-warm' : ''}" aria-hidden="true">${ICONS[c.icon] || ICONS.phone}</span>
-          <span class="help-contact-meta">
-            <span class="help-contact-role">${esc(c.role)}</span>
-            <span class="help-contact-name">${esc(c.name)}</span>
-          </span>
-          <span class="help-contact-phone tabular">${esc(c.phone)}</span>
-        </button>`).join('');
+      if (head) head.textContent = `Kontak Bantuan ${s.rt_name || 'RT 05'}`;
+
+      const iconForRole = (rid) => {
+        const k = String(rid || '').toLowerCase();
+        if (k.includes('ketua') || k.includes('rt')) return { icon: 'user', warm: false };
+        if (k.includes('bendahara')) return { icon: 'wallet', warm: true };
+        if (k.includes('sekretaris')) return { icon: 'file', warm: false };
+        if (k.includes('admin')) return { icon: 'shield', warm: true };
+        return { icon: 'phone', warm: false };
+      };
+
+      let contacts = [];
+      if (Array.isArray(state.helpContacts) && state.helpContacts.length > 0) {
+        contacts = state.helpContacts.map((h) => {
+          const meta = iconForRole(h.roleId || h.roleName);
+          return {
+            role: h.roleName || h.roleId || 'Pengurus',
+            name: h.name || '-',
+            phone: String(h.phone || '').trim(),
+            icon: meta.icon,
+            warm: meta.warm
+          };
+        });
+      } else {
+        // Fallback jika RPC belum dijalankan atau mode pratinjau lokal
+        contacts = [
+          { role: 'Ketua RT', name: s.chairperson || 'Dimas Santoso', phone: s.phone_rt || '0812-3456-7801', icon: 'user', warm: false },
+          { role: 'Bendahara', name: s.treasurer || 'Hendra Wijaya', phone: s.phone_bendahara || '0812-3456-7802', icon: 'wallet', warm: true },
+          { role: 'Sekretaris', name: s.secretary || 'Rina Marlina', phone: s.phone_sekretaris || '0813-4455-7803', icon: 'file', warm: false },
+          { role: 'Admin SatuRT', name: s.admin_name || 'Admin RT 05', phone: s.phone_admin || '0811-2233-7800', icon: 'shield', warm: true }
+        ];
+      }
+
+      box.innerHTML = contacts.map((c) => {
+        const hasPhone = Boolean(c.phone);
+        return `
+          <button type="button" class="help-contact-row" ${hasPhone ? `data-copy-phone="${esc(c.phone)}" data-copy-label="${esc(c.role)}"` : 'disabled style="opacity:.68;cursor:default;"'}>
+            <span class="help-contact-ico ${c.warm ? 'is-warm' : ''}" aria-hidden="true">${ICONS[c.icon] || ICONS.phone}</span>
+            <span class="help-contact-meta">
+              <span class="help-contact-role">${esc(c.role)}</span>
+              <span class="help-contact-name">${esc(c.name)}</span>
+            </span>
+            <span class="help-contact-phone tabular">${esc(hasPhone ? c.phone : 'Belum diisi')}</span>
+          </button>`;
+      }).join('');
       box.querySelectorAll('[data-copy-phone]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const ph = btn.dataset.copyPhone;
@@ -6740,9 +6772,10 @@
         state.totalKk = Number(res.summary.totalKk || 0);
         state.pendingPayments = Number(res.summary.pendingPayments || 0);
       }
-      ['activities', 'warga', 'wargaMembers', 'payments', 'ledger', 'announcements', 'events', 'facilities', 'bookings', 'inventory', 'notifications', 'auditLogs', 'backups', 'usersList', 'rolesCatalog'].forEach((k) => {
+      ['activities', 'warga', 'wargaMembers', 'payments', 'ledger', 'announcements', 'events', 'facilities', 'bookings', 'inventory', 'notifications', 'auditLogs', 'backups', 'usersList', 'helpContacts', 'rolesCatalog'].forEach((k) => {
         if (res && Array.isArray(res[k])) state[k] = res[k];
       });
+      if (typeof renderHelpContacts === 'function') renderHelpContacts();
       state.dataState = 'normal';
       if (PROFILES.session && PROFILES.session.mustChangePassword && typeof AuthViews !== 'undefined') {
         AuthViews._pendingEmail = PROFILES.session.email || '';
