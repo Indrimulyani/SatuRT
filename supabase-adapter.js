@@ -93,15 +93,24 @@
 
   async function pushNotification(recipientEmail, mod, targetId, message) {
     try {
-      await sb.from('notifications').insert({
+      const raw = String(recipientEmail || '').trim();
+      if (!raw) return;
+      let target;
+      if (raw.toUpperCase() === 'ALL') target = 'ALL';
+      else if (raw.toUpperCase().startsWith('PERM:')) target = 'PERM:' + raw.slice(5).trim().toLowerCase();
+      else target = raw.toLowerCase();
+      const { error } = await sb.from('notifications').insert({
         id: makeId('NTF'),
-        recipient_email: String(recipientEmail || 'ALL').trim().toLowerCase() === 'all' ? 'ALL' : String(recipientEmail).trim().toLowerCase(),
+        recipient_email: target,
         module: mod,
         target_id: String(targetId || ''),
         message: String(message || ''),
         is_read: false
       });
-    } catch (_e) {}
+      if (error) console.warn('[SatuRT] Gagal menyimpan notifikasi:', error.message);
+    } catch (err) {
+      console.warn('[SatuRT] Gagal menyimpan notifikasi:', err && err.message ? err.message : err);
+    }
   }
 
   async function loadBootstrap(knownAuthUser) {
@@ -419,9 +428,9 @@
         mode: p.mode, status, notif_status: p.notifStatus !== false, copy_email: Boolean(p.copyEmail)
       });
       if (error) throw new Error(error.message);
-      // Jalankan audit log & notifikasi di background agar respon pengajuan surat jauh lebih cepat
+      // Jalankan audit log & notifikasi pengurus (PERM:surat.approve) di background agar submit cepat & privat per warga
       logAudit(user.email, 'SUBMIT_LETTER', 'surat', id, title);
-      pushNotification('ALL', 'administrasi', id, `Pengajuan baru: ${title} oleh ${p.applicant} (${p.unit}).`);
+      pushNotification('PERM:surat.approve', 'administrasi', id, `Pengajuan baru: ${title} oleh ${p.applicant} (${p.unit}).`);
       return { id, kind: 'surat', templateId: p.template, title, actor: p.applicant, loc: p.unit, status, date: fmtDateId(new Date()), note: p.purpose, extraFields: p.extraFields || {}, attachments: atts };
     },
 
@@ -441,12 +450,12 @@
         reviewer_note: p.note || '', updated_at: now.toISOString()
       }).eq('id', p.id).select('title,applicant_email,applicant_name').single();
       if (error) throw new Error(error.message);
-      const recipient = (updated && updated.applicant_email) ? updated.applicant_email.toLowerCase() : 'ALL';
       const docTitle = (updated && updated.title) || 'Surat Pengantar';
-      await Promise.all([
-        logAudit(user.email, 'APPROVE_LETTER', 'surat', p.id, letterNumber),
-        pushNotification(recipient, 'administrasi', p.id, `Surat ${docTitle} (${letterNumber}) Anda telah disetujui oleh ${signer} dan siap diunduh dengan QR ${code}.`)
-      ]);
+      const tasks = [logAudit(user.email, 'APPROVE_LETTER', 'surat', p.id, letterNumber)];
+      if (updated && updated.applicant_email) {
+        tasks.push(pushNotification(updated.applicant_email, 'administrasi', p.id, `Surat ${docTitle} (${letterNumber}) Anda telah disetujui oleh ${signer} dan siap diunduh dengan QR ${code}.`));
+      }
+      await Promise.all(tasks);
       return { letterNumber, verifyCode: code, signedBy: signer, signedRole: p.signerRole || 'Ketua RT 05 / RW 03', signedAt: fmtDateId(now), signatureData: p.signatureData };
     },
 
@@ -477,18 +486,25 @@
     },
 
     async apiSubmitPayment(p) {
-      const { data: { user } } = await sb.auth.getUser();
+      const user = await getAuthUserFast();
       const id = makeId('BYR');
-      const { error } = await sb.from('payments').insert({ id, payer_name: p.payerName, payer_email: user.email, unit: p.unit, period: p.period, amount: p.amount, method: p.method, proof_note: p.proofNote || '', status: 'pending' });
+      const { error } = await sb.from('payments').insert({ id, payer_name: p.payerName, payer_email: (user.email || '').toLowerCase(), unit: p.unit, period: p.period, amount: p.amount, method: p.method, proof_note: p.proofNote || '', status: 'pending' });
       if (error) throw new Error(error.message);
+      pushNotification('PERM:keuangan.manage', 'keuangan', id, `Konfirmasi iuran ${p.period} dari ${p.payerName} (${p.unit}) menunggu verifikasi.`);
       return { id, payerName: p.payerName, unit: p.unit, period: p.period, amount: p.amount, method: p.method, proofNote: p.proofNote || '', status: 'pending', date: fmtDateId(new Date()) };
     },
 
     async apiVerifyPayment(p) {
-      const { data: { user } } = await sb.auth.getUser();
+      const user = await getAuthUserFast();
       const { data: pay } = await sb.from('payments').update({ status: 'done', verified_by: user.email, verified_at: new Date().toISOString() }).eq('id', p.id).select('*').single();
       if (pay) {
-        await sb.from('cash_ledger').insert({ id: makeId('KAS'), type: 'income', account: pay.method === 'Tunai' ? 'Tunai' : 'Bank RT', category: 'Iuran Warga', description: `Iuran ${pay.period} — ${pay.payer_name} (${pay.unit})`, amount: pay.amount, recorded_by: user.email });
+        const tasks = [
+          sb.from('cash_ledger').insert({ id: makeId('KAS'), type: 'income', account: pay.method === 'Tunai' ? 'Tunai' : 'Bank RT', category: 'Iuran Warga', description: `Iuran ${pay.period} — ${pay.payer_name} (${pay.unit})`, amount: pay.amount, recorded_by: user.email })
+        ];
+        if (pay.payer_email) {
+          tasks.push(pushNotification(pay.payer_email, 'keuangan', p.id, `Pembayaran iuran ${pay.period} (${p.id}) Anda telah diverifikasi dan lunas.`));
+        }
+        await Promise.all(tasks);
       }
       return { ok: true };
     },
@@ -515,12 +531,13 @@
     },
 
     async apiSubmitReport(p) {
-      const { data: { user } } = await sb.auth.getUser();
+      const user = await getAuthUserFast();
       const { data: prof } = await sb.from('profiles').select('full_name').eq('user_id', user.id).single();
       const id = makeId('LPR');
       const actor = (prof && prof.full_name) || user.email;
-      const { error } = await sb.from('reports').insert({ id, category: p.category, title: p.title, location: p.location, reporter_name: actor, reporter_email: user.email, note: p.note || '', status: 'pending' });
+      const { error } = await sb.from('reports').insert({ id, category: p.category, title: p.title, location: p.location, reporter_name: actor, reporter_email: (user.email || '').toLowerCase(), note: p.note || '', status: 'pending' });
       if (error) throw new Error(error.message);
+      pushNotification('PERM:pelaporan.manage', 'pelaporan', id, `Laporan baru: ${p.title} di ${p.location} oleh ${actor}.`);
       return { id, kind: 'laporan', category: p.category, title: p.title, actor, loc: p.location, status: 'pending', date: fmtDateId(new Date()), note: p.note || '' };
     },
 
@@ -543,17 +560,25 @@
     },
 
     async apiSubmitBooking(p) {
-      const { data: { user } } = await sb.auth.getUser();
+      const user = await getAuthUserFast();
       const { data: prof } = await sb.from('profiles').select('full_name,unit').eq('user_id', user.id).single();
       const { data: fac } = await sb.from('facilities').select('name').eq('id', p.facilityId).single();
       const id = makeId('PJM');
-      const { error } = await sb.from('facility_bookings').insert({ id, facility_id: p.facilityId, facility_name: fac ? fac.name : p.facilityId, applicant_name: prof ? prof.full_name : user.email, applicant_email: user.email, unit: prof ? prof.unit : '-', book_date: p.bookDate, session: p.session, purpose: p.purpose, status: 'pending' });
+      const facName = fac ? fac.name : p.facilityId;
+      const actorName = prof ? prof.full_name : user.email;
+      const { error } = await sb.from('facility_bookings').insert({ id, facility_id: p.facilityId, facility_name: facName, applicant_name: actorName, applicant_email: (user.email || '').toLowerCase(), unit: prof ? prof.unit : '-', book_date: p.bookDate, session: p.session, purpose: p.purpose, status: 'pending' });
       if (error) throw new Error(error.message);
-      return { id, facilityId: p.facilityId, facilityName: fac ? fac.name : p.facilityId, applicantName: prof ? prof.full_name : user.email, unit: prof ? prof.unit : '-', bookDate: p.bookDate, session: p.session, purpose: p.purpose, status: 'pending' };
+      pushNotification('PERM:fasilitas.manage', 'aset', id, `Permintaan peminjaman ${facName} oleh ${actorName} (${p.bookDate} · ${p.session}).`);
+      return { id, facilityId: p.facilityId, facilityName: facName, applicantName: actorName, unit: prof ? prof.unit : '-', bookDate: p.bookDate, session: p.session, purpose: p.purpose, status: 'pending' };
     },
 
     async apiUpdateBookingStatus(p) {
-      await sb.from('facility_bookings').update({ status: p.status }).eq('id', p.id);
+      const { data: updated, error } = await sb.from('facility_bookings').update({ status: p.status }).eq('id', p.id).select('facility_name,applicant_email,book_date,session').single();
+      if (error) throw new Error(error.message);
+      if (updated && updated.applicant_email) {
+        const stLabel = p.status === 'done' ? 'Disetujui' : (p.status === 'rejected' ? 'Ditolak' : p.status);
+        await pushNotification(updated.applicant_email, 'aset', p.id, `Peminjaman ${updated.facility_name} (${updated.book_date} · ${updated.session}) Anda: ${stLabel}.`);
+      }
       return { ok: true };
     },
 
