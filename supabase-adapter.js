@@ -261,33 +261,60 @@
     };
   }
 
+  function dataUrlToBlob(dataUrl, fallbackMime) {
+    const parts = String(dataUrl).split(',');
+    const header = parts[0] || '';
+    const b64 = parts[1] || '';
+    const mimeMatch = header.match(/data:([^;]+)/i);
+    const mime = (mimeMatch && mimeMatch[1]) || fallbackMime || 'application/octet-stream';
+    const bin = atob(b64);
+    const len = bin.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: mime });
+  }
+
   async function uploadAttachments(letterId, uploads) {
     const list = Array.isArray(uploads) ? uploads : [];
     if (!list.length) return [];
     const now = Date.now();
-    return Promise.all(list.map(async (u, idx) => {
-      if (!u.dataUrl) return u;
+    // 1. Upload seluruh file paralel sekaligus
+    const results = await Promise.all(list.map(async (u, idx) => {
+      if (!u.dataUrl) return { ok: false, out: u };
       try {
-        const res = await fetch(u.dataUrl);
-        const blob = await res.blob();
+        const blob = dataUrlToBlob(u.dataUrl, u.mime);
         const safeName = `${now}_${idx}_${String(u.name || 'file').replace(/[^a-zA-Z0-9._-]/g, '_')}`;
         const path = `${letterId}/${safeName}`;
         const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: u.mime || blob.type, upsert: true });
-        if (error) return u;
-        const { data: signed } = await sb.storage.from(BUCKET).createSignedUrl(path, 60 * 60 * 24 * 30);
+        if (error) return { ok: false, out: u };
         return {
-          label: u.label,
-          name: u.name,
-          mime: u.mime,
-          sizeKb: u.sizeKb,
+          ok: true,
           path,
-          url: signed ? signed.signedUrl : '',
-          dataUrl: String(u.mime || '').startsWith('image/') && u.sizeKb < 400 ? u.dataUrl : ''
+          out: {
+            label: u.label,
+            name: u.name,
+            mime: u.mime,
+            sizeKb: u.sizeKb,
+            path,
+            url: '',
+            dataUrl: String(u.mime || '').startsWith('image/') && u.sizeKb < 400 ? u.dataUrl : ''
+          }
         };
       } catch (_e) {
-        return u;
+        return { ok: false, out: u };
       }
     }));
+    // 2. Buat seluruh signed URL sekaligus dalam 1 batch request
+    const paths = results.filter((r) => r.ok && r.path).map((r) => r.path);
+    if (paths.length) {
+      try {
+        const { data: signedList } = await sb.storage.from(BUCKET).createSignedUrls(paths, 60 * 60 * 24 * 30);
+        const urlByPath = {};
+        (signedList || []).forEach((s) => { if (s && s.path && s.signedUrl) urlByPath[s.path] = s.signedUrl; });
+        results.forEach((r) => { if (r.ok && urlByPath[r.path]) r.out.url = urlByPath[r.path]; });
+      } catch (_e) {}
+    }
+    return results.map((r) => r.out);
   }
 
   const handlers = {

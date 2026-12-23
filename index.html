@@ -6106,16 +6106,55 @@
           }
           const reader = new FileReader();
           reader.onload = () => {
-            f.uploads[inp.dataset.uploadSlot] = {
-              slotId: inp.dataset.uploadSlot,
-              label: inp.dataset.uploadLabel,
-              name: file.name,
-              mime: file.type,
-              sizeKb: Math.max(1, Math.round(file.size / 1024)),
-              dataUrl: reader.result
+            const rawUrl = reader.result;
+            const saveUpload = (dataUrl, mimeType, approxBytes) => {
+              f.uploads[inp.dataset.uploadSlot] = {
+                slotId: inp.dataset.uploadSlot,
+                label: inp.dataset.uploadLabel,
+                name: file.name,
+                mime: mimeType,
+                sizeKb: Math.max(1, Math.round(approxBytes / 1024)),
+                dataUrl
+              };
+              f.errors['up_' + inp.dataset.uploadSlot] = '';
+              render();
             };
-            f.errors['up_' + inp.dataset.uploadSlot] = '';
-            render();
+            // Kompres otomatis foto KTP/KK (maks 1280px, JPEG 0.78) agar upload & preview jauh lebih cepat
+            if (file.type.startsWith('image/') && file.size > 160 * 1024) {
+              const img = new Image();
+              img.onload = () => {
+                try {
+                  const maxDim = 1280;
+                  let w = img.naturalWidth || img.width;
+                  let h = img.naturalHeight || img.height;
+                  if (w > maxDim || h > maxDim) {
+                    const ratio = Math.min(maxDim / w, maxDim / h);
+                    w = Math.round(w * ratio);
+                    h = Math.round(h * ratio);
+                  }
+                  const canvas = document.createElement('canvas');
+                  canvas.width = w;
+                  canvas.height = h;
+                  const ctx = canvas.getContext('2d');
+                  ctx.fillStyle = '#FFFFFF';
+                  ctx.fillRect(0, 0, w, h);
+                  ctx.drawImage(img, 0, 0, w, h);
+                  const compressed = canvas.toDataURL('image/jpeg', 0.78);
+                  const compBytes = Math.round((compressed.length - compressed.indexOf(',') - 1) * 0.75);
+                  if (compBytes > 0 && compBytes < file.size) {
+                    saveUpload(compressed, 'image/jpeg', compBytes);
+                  } else {
+                    saveUpload(rawUrl, file.type, file.size);
+                  }
+                } catch (_err) {
+                  saveUpload(rawUrl, file.type, file.size);
+                }
+              };
+              img.onerror = () => saveUpload(rawUrl, file.type, file.size);
+              img.src = rawUrl;
+            } else {
+              saveUpload(rawUrl, file.type, file.size);
+            }
           };
           reader.readAsDataURL(file);
         });
