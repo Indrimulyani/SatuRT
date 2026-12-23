@@ -8,8 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="manifest" href="/manifest.json" />
-  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <meta name="theme-color" content="#0D7C72" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -203,6 +205,11 @@
       color: var(--text-primary);
     }
 
+    .brand-logo-img { display: block; height: 30px; width: auto; object-fit: contain; }
+    .brand-logo-img.is-auth { height: 34px; }
+    .drawer-brand-ico { width: 32px; height: 32px; border-radius: 9px; object-fit: cover; display: block; flex-shrink: 0; }
+    .notif-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.28); backdrop-filter: blur(2px); z-index: 1080; }
+    .notif-backdrop.is-open { display: block; }
     .brand-lockup {
       display: inline-flex;
       align-items: center;
@@ -1067,7 +1074,7 @@
     .dash-top-card { padding: 16px; }
     .bal-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .bal-label { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
-    .bal-amount { margin: 4px 0 4px; font-size: 26px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; color: var(--text-primary); }
+    .bal-amount { margin: 4px 0 12px; font-size: 26px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; color: var(--text-primary); }
     .bal-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: var(--text-muted); margin-bottom: 12px; flex-wrap: wrap; }
 
     .cta-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
@@ -1083,6 +1090,32 @@
 
     .mini-section-head { font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 7px; }
     .mini-section-head span { font-weight: 500; color: var(--text-muted); }
+    .mini-group-toggle {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      pointer-events: none;
+      cursor: default;
+    }
+    .mini-chev {
+      display: none;
+      width: 16px;
+      height: 16px;
+      stroke: var(--text-muted);
+      stroke-width: 2.2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+      transition: transform var(--dur-fast) var(--ease-out);
+    }
+    .mini-group-box.is-expanded .mini-chev { transform: rotate(180deg); }
 
     .mini-cards-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
     .mini-card { background: var(--surface); border: 0; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -1927,19 +1960,21 @@
       .profile-pill { padding: 4px; }
     }
 
-    .ml-list { display: none; flex-direction: column; gap: 8px; }
+    .ml-list { display: none; flex-direction: column; gap: 0; }
     .ml-row {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 12px 14px;
-      border-radius: 16px;
-      background: var(--surface-subtle);
+      padding: 12px 0;
+      border-radius: 0;
+      background: transparent;
+      border-bottom: 1px solid var(--border-hairline);
       min-width: 0;
-      transition: background var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+      transition: background var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
     }
+    .ml-row:last-child { border-bottom: 0; padding-bottom: 2px; }
     .ml-row.is-clickable { cursor: pointer; }
-    .ml-row.is-clickable:active { transform: scale(0.99); background: #EAEAEA; }
+    .ml-row.is-clickable:active { opacity: 0.65; }
     .ml-ico {
       width: 40px;
       height: 40px;
@@ -1963,15 +1998,42 @@
     .ml-val.is-in { color: var(--brand-700); }
     .ml-val.is-out { color: var(--sec-800); }
     .ml-meta { font-size: 11.5px; font-weight: 500; color: var(--text-muted); line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .ml-act-wrap { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 16px; background: var(--surface-subtle); }
-    .ml-act-wrap .ml-row { padding: 0; background: transparent; border-radius: 0; }
+    .ml-act-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px 0;
+      border-radius: 0;
+      background: transparent;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .ml-act-wrap:last-child { border-bottom: 0; padding-bottom: 2px; }
+    .ml-act-wrap .ml-row { padding: 0; background: transparent; border-radius: 0; border-bottom: 0; }
     .ml-act-wrap .ml-row.is-clickable:active { background: transparent; }
-    .ml-act-foot { display: flex; justify-content: flex-end; padding-top: 8px; border-top: 1px solid var(--border-hairline); }
+    .ml-act-foot { display: flex; justify-content: flex-end; padding-top: 6px; }
 
     @media (max-width: 767px) {
       .shell { padding: 12px 14px 86px; gap: 14px; }
-      .search-wrap, .info-btn-wrap { display: none; }
+      .search-wrap, .info-btn-wrap, #sfxToggleBtn { display: none !important; }
+      .notif-popover.is-open {
+        position: fixed !important;
+        left: 12px !important;
+        right: 12px !important;
+        bottom: 82px !important;
+        top: auto !important;
+        width: auto !important;
+        max-width: none !important;
+        max-height: calc(100dvh - 110px) !important;
+        border-radius: 22px !important;
+        overflow-y: auto !important;
+        z-index: 1090 !important;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.24) !important;
+      }
       .inline-breadcrumb { display: none !important; }
+      .mini-group-toggle { pointer-events: auto; cursor: pointer; margin-bottom: 0; padding: 2px 0; }
+      .mini-chev { display: inline-block; }
+      .mini-group-box:not(.is-expanded) .mini-cards-3 { display: none; }
+      .mini-group-box.is-expanded .mini-cards-3 { display: grid; margin-top: 8px; }
       .greeting-title { font-size: 23px; }
       .greeting-row > div:not(:first-child) {
         display: grid !important;
@@ -1993,11 +2055,16 @@
       .card { padding: 16px; }
       .kpi-wrapper { padding: 12px; gap: 10px; }
       .kpi-tile { padding: 14px; min-height: 118px; }
-      .mini-cards-3 { grid-template-columns: 1fr 1fr; }
-      .mini-cards-3 .mini-card:last-child { grid-column: span 2; }
+      .mini-cards-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+      .mini-card { padding: 7px 8px; border-radius: 11px; }
+      .mini-card-lbl { font-size: 10.5px; }
+      .mini-card-val { font-size: 12px; }
+      .mini-card-st { font-size: 10.5px; }
+      .mini-ico { width: 20px; height: 20px; border-radius: 6px; }
+      .mini-ico .ico { width: 12px; height: 12px; }
       .table-scroll { display: none !important; }
       .ml-list { display: flex; }
-      .mobile-cards { display: flex; gap: 8px; }
+      .mobile-cards { display: flex; gap: 0; }
       .table-head-bar { flex-direction: column; align-items: stretch; gap: 10px; }
       .mod-filter-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
       .mod-filter-group .pill-search { grid-column: 1 / -1; width: 100%; min-width: 0; }
@@ -2010,6 +2077,55 @@
       .pill-search input { width: 100%; }
       .field-row-2, .template-grid, .attach-grid { grid-template-columns: 1fr; }
       .form-main-card, .summary-panel { padding: 18px; }
+      /* Seluruh form create modal tampil full-page mengikuti gaya Ajukan Surat di mobile */
+      .overlay.is-open:has(.modal:not(.modal-message)) {
+        padding: 0;
+        align-items: stretch;
+        background: var(--bg-canvas, #EDEDED);
+        backdrop-filter: none;
+      }
+      .overlay.is-open .modal:not(.modal-message) {
+        max-width: none;
+        width: 100%;
+        height: 100%;
+        max-height: 100dvh;
+        border-radius: 0;
+        box-shadow: none;
+        background: var(--bg-canvas, #EDEDED);
+      }
+      .overlay.is-open .modal:not(.modal-message) .modal-head {
+        background: var(--bg-canvas, #EDEDED);
+        padding: 16px 16px 12px;
+        border-bottom: 0;
+      }
+      .overlay.is-open .modal:not(.modal-message) .modal-body {
+        margin: 0 14px 12px;
+        padding: 18px;
+        background: var(--surface);
+        border-radius: 20px;
+        flex: 1;
+        overflow-y: auto;
+      }
+      .overlay.is-open .modal:not(.modal-message) .modal-body .soft-input,
+      .overlay.is-open .modal:not(.modal-message) .modal-body .soft-textarea,
+      .overlay.is-open .modal:not(.modal-message) .modal-body .soft-select,
+      .overlay.is-open .modal:not(.modal-message) .modal-body .mselect-btn {
+        background: var(--input-fill);
+        border: 1.5px solid transparent;
+      }
+      .overlay.is-open .modal:not(.modal-message) .modal-body .soft-input:focus,
+      .overlay.is-open .modal:not(.modal-message) .modal-body .soft-textarea:focus,
+      .overlay.is-open .modal:not(.modal-message) .modal-body .soft-select:focus {
+        background: var(--surface);
+        border-color: var(--brand-600);
+      }
+      .overlay.is-open .modal:not(.modal-message) .modal-foot {
+        margin: 0 14px 14px;
+        padding: 12px 14px;
+        border-radius: 18px;
+        border-top: 0;
+        background: var(--surface);
+      }
       .bottom-nav { display: flex; }
       .toast-region { bottom: 82px; }
       .btn-pill { min-height: 40px; }
@@ -2888,12 +3004,7 @@
           <svg class="ico" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
         </button>
         <button type="button" class="brand-lockup" id="brandHomeBtn" aria-label="Kembali ke Dashboard SatuRT">
-          <span class="brand-badge" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-            </svg>
-          </span>
-          <span class="brand-name">SatuRT</span>
+          <img class="brand-logo-img" src="/logo-saturt.png" alt="SatuRT" />
         </button>
       </div>
 
@@ -3003,6 +3114,7 @@
   <div class="top-nav-dropdown" id="topNavDropdown" role="menu" aria-label="Sub-modul"></div>
 
   <!-- MOBILE DRAWER & BOTTOM NAV -->
+  <div class="notif-backdrop" id="notifBackdrop"></div>
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <nav class="mobile-drawer" id="mobileDrawer" aria-label="Menu mobile lengkap"></nav>
   <nav class="bottom-nav" id="bottomNav" aria-label="Navigasi cepat mobile"></nav>
@@ -3685,6 +3797,49 @@
       if (app) app.addEventListener('click', () => handleStatus('done', `${item.id} telah diselesaikan.`));
     },
 
+    openPaymentDetailDrawer(pay, onVerify) {
+      if (!pay) return;
+      const canVerify = can('keuangan.manage') && pay.status === 'pending' && typeof onVerify === 'function';
+      const stLabel = (STATUS_MAP[pay.status] && STATUS_MAP[pay.status].label) || pay.status;
+      const stCls = `is-${pay.status || 'pending'}`;
+      document.getElementById('detailTitle').textContent = `Detail Iuran · ${pay.id}`;
+      this.setDrawerProgress(pay.status);
+      document.getElementById('detailBody').innerHTML = `
+        <div class="detail-hero">
+          <span class="detail-hero-lbl">Pembayaran Iuran ${esc(pay.period || '-')}</span>
+          <h3 class="detail-hero-val tabular">${rp(pay.amount)}</h3>
+        </div>
+        <div class="detail-kv-list">
+          <div class="detail-kv-row"><span class="detail-kv-k">${ICONS.hash}Kode</span><span class="detail-kv-v tabular">${esc(pay.id)}</span></div>
+          <div class="detail-kv-row"><span class="detail-kv-k">${ICONS.activity}Status</span><span class="detail-kv-v detail-status-txt ${stCls}">${esc(stLabel)}</span></div>
+          <div class="detail-kv-row"><span class="detail-kv-k">${ICONS.calendar}Tanggal</span><span class="detail-kv-v tabular">${esc(pay.date || '-')}</span></div>
+          <div class="detail-kv-row"><span class="detail-kv-k">${ICONS.user}Warga</span><span class="detail-kv-v">${esc(pay.payerName || '-')}</span></div>
+        </div>
+        <section class="detail-section-card">
+          <h4 class="detail-section-title">Rincian Pembayaran</h4>
+          <div class="detail-kv-list">
+            <div class="detail-kv-row"><span class="detail-kv-k">${ICONS.home}Blok / Rumah</span><span class="detail-kv-v">${esc(pay.unit || '-')}</span></div>
+            <div class="detail-kv-row"><span class="detail-kv-k">${ICONS.calendar}Periode</span><span class="detail-kv-v">${esc(pay.period || '-')}</span></div>
+            <div class="detail-kv-row"><span class="detail-kv-k">${ICONS.wallet}Metode</span><span class="detail-kv-v">${esc(pay.method || '-')}</span></div>
+            <div class="detail-kv-row"><span class="detail-kv-k">${ICONS.message}Bukti / Catatan</span><span class="detail-kv-v">${esc(pay.proofNote || '-')}</span></div>
+          </div>
+        </section>
+      `;
+      document.getElementById('detailFoot').innerHTML = canVerify
+        ? `<button type="button" class="btn-pill btn-soft" id="ddCloseBtn">Tutup</button>
+           <button type="button" class="btn-pill btn-brand" id="ddVerifyPayBtn">Verifikasi Lunas</button>`
+        : `<button type="button" class="btn-pill btn-soft" id="ddCloseBtn">Tutup</button>`;
+      document.getElementById('detailBackdrop').classList.add('is-open');
+      document.getElementById('detailDrawer').classList.add('is-open');
+      document.getElementById('ddCloseBtn').addEventListener('click', closeDetailDrawer);
+      const vb = document.getElementById('ddVerifyPayBtn');
+      if (vb) vb.addEventListener('click', async () => {
+        vb.disabled = true; vb.textContent = 'Memverifikasi...';
+        await onVerify(pay);
+        closeDetailDrawer();
+      });
+    },
+
     openWargaMemberDrawer(m, onEdit, onResetPw) {
       if (!m) return;
       const canReset = (can('warga.manage') || can('settings.manage')) && typeof onResetPw === 'function';
@@ -3932,17 +4087,7 @@
       shell.innerHTML = `
         <div class="auth-card ${isReg ? 'is-wide' : ''}">
           <div class="auth-brand">
-            <div style="display:flex;align-items:center;gap:10px;">
-              <span class="brand-badge" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                </svg>
-              </span>
-              <div>
-                <div style="font-size:18px;font-weight:800;letter-spacing:-0.025em;line-height:1.1;">SatuRT</div>
-                <div style="font-size:12px;color:var(--text-muted);font-weight:500;">Satu RT, Satu Sistem.</div>
-              </div>
-            </div>
+            <img class="brand-logo-img is-auth" src="/logo-saturt.png" alt="SatuRT" />
             <span class="pill-badge pb-sm ${isForcePw ? 'pb-terra' : 'pb-teal'}">${isForcePw ? 'Wajib Ganti' : 'RT 05 / RW 03'}</span>
           </div>
 
@@ -5411,13 +5556,13 @@
       const isDrawerOpen = drawer.classList.contains('is-open');
       drawer.innerHTML = `<div class="drawer-sheet-head">
         <div style="display:flex;align-items:center;gap:9px;">
-          <span class="brand-badge" style="width:32px;height:32px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+          <img class="drawer-brand-ico" src="/icon-192.png" alt="" aria-hidden="true" />
           <div><strong style="display:block;font-size:14.5px;font-weight:800;line-height:1.15;">Menu SatuRT</strong><span style="font-size:11.5px;color:var(--text-muted);">Pilih fitur yang ingin dibuka</span></div>
         </div>
         <button type="button" class="modal-close-btn" id="drawerCloseBtn" aria-label="Tutup menu">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
-      </div>` + NAV_ITEMS.filter((n) => n.children ? getVisibleChildren(n).length > 0 : can(n.perm)).map((n) => {
+      </div>` + NAV_ITEMS.filter((n) => n.id !== 'dashboard' && (n.children ? getVisibleChildren(n).length > 0 : can(n.perm))).map((n) => {
         const kids = getVisibleChildren(n);
         if (kids.length > 1) {
           return `<div class="drawer-group-title">${esc(n.label)}</div><div class="drawer-grid">` + kids.map((c) => {
@@ -5625,15 +5770,15 @@
               <span class="pill-badge pb-sm pb-neutral">Des 2026</span>
             </div>
             <div class="bal-amount tabular">${rp(state.kasBalance)}</div>
-            <div class="bal-meta">
-              <span>${canFinance ? 'Saldo gabungan tunai &amp; rekening' : 'Akses baca transparansi warga'}</span>
-            </div>
             <div class="cta-pair">
               <button type="button" class="btn-pill btn-brand" id="ctaAjukanSurat">${ICONS.plus}<span>Ajukan Surat</span></button>
               <button type="button" class="btn-pill btn-soft" id="ctaSecondaryKas">${canFinance ? 'Verifikasi' : 'Riwayat Iuran'}</button>
             </div>
-            <div class="mini-group-box">
-              <div class="mini-section-head">Ringkasan <span>| 3 pos utama</span></div>
+            <div class="mini-group-box ${state.miniGroupExpanded ? 'is-expanded' : ''}" id="miniGroupBox">
+              <button type="button" class="mini-section-head mini-group-toggle" id="miniGroupToggle" aria-expanded="${state.miniGroupExpanded ? 'true' : 'false'}">
+                <span>Ringkasan <span class="mini-sep">| 3 pos utama</span></span>
+                <svg class="mini-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
               <div class="mini-cards-3">
                 <div class="mini-card">
                   <div class="mini-card-head"><span class="mini-card-lbl">Kas Tunai</span><span class="mini-ico" aria-hidden="true">${ICONS.money}</span></div>
@@ -6298,6 +6443,13 @@
     }
 
     function bindDashboard() {
+      const mgt = document.getElementById('miniGroupToggle');
+      if (mgt) mgt.addEventListener('click', () => {
+        state.miniGroupExpanded = !state.miniGroupExpanded;
+        const box = document.getElementById('miniGroupBox');
+        if (box) box.classList.toggle('is-expanded', state.miniGroupExpanded);
+        mgt.setAttribute('aria-expanded', String(state.miniGroupExpanded));
+      });
       document.getElementById('ctaAjukanSurat').addEventListener('click', () => navigate('surat-baru'));
       document.getElementById('ctaSecondaryKas').addEventListener('click', () => {
         if (can('keuangan.manage') && state.pendingPayments > 0) {
@@ -6790,7 +6942,12 @@
       });
     }
 
-    function closePopovers() { ['notifPopover', 'profilePopover', 'searchPopover', 'infoPopover'].forEach((id) => { const el = document.getElementById(id); if (el) el.classList.remove('is-open'); }); closeTopNavDropdown(); }
+    function closePopovers() {
+      ['notifPopover', 'profilePopover', 'searchPopover', 'infoPopover'].forEach((id) => { const el = document.getElementById(id); if (el) el.classList.remove('is-open'); });
+      const nbd = document.getElementById('notifBackdrop');
+      if (nbd) nbd.classList.remove('is-open');
+      closeTopNavDropdown();
+    }
     function openDrawer() {
       closeTopNavDropdown();
       document.getElementById('mobileDrawer').classList.add('is-open');
@@ -6856,8 +7013,14 @@
     });
     document.getElementById('notifToggleBtn').addEventListener('click', (e) => {
       e.stopPropagation(); const p = document.getElementById('notifPopover'); const o = !p.classList.contains('is-open'); closePopovers();
-      if (o) p.classList.add('is-open');
+      if (o) {
+        p.classList.add('is-open');
+        const nbd = document.getElementById('notifBackdrop');
+        if (nbd && window.innerWidth <= 767) nbd.classList.add('is-open');
+      }
     });
+    const _notifBd = document.getElementById('notifBackdrop');
+    if (_notifBd) _notifBd.addEventListener('click', closePopovers);
     document.getElementById('markReadBtn').addEventListener('click', () => { state.notifications.forEach((n) => { n.unread = false; }); renderShell(); toast('Semua notifikasi ditandai sudah dibaca.'); });
     document.getElementById('profileToggleBtn').addEventListener('click', (e) => {
       e.stopPropagation(); const p = document.getElementById('profilePopover'); const o = !p.classList.contains('is-open'); closePopovers();
@@ -7645,7 +7808,7 @@
                 <table class="fx-table">
                   <thead><tr><th>Kode</th><th>Warga</th><th>Periode</th><th>Metode</th><th>Nominal</th><th>Status</th><th>Aksi</th></tr></thead>
                   <tbody>
-                    ${pgPay.rows.length === 0 ? `<tr><td colspan="7"><div class="table-empty-fill"><strong>Belum ada data pembayaran iuran</strong><span>Konfirmasi iuran warga akan muncul di sini.</span></div></td></tr>` : pgPay.rows.map((p) => `<tr>
+                    ${pgPay.rows.length === 0 ? `<tr><td colspan="7"><div class="table-empty-fill"><strong>Belum ada data pembayaran iuran</strong><span>Konfirmasi iuran warga akan muncul di sini.</span></div></td></tr>` : pgPay.rows.map((p) => `<tr class="is-clickable-row" data-detail-pay="${esc(p.id)}" tabindex="0" role="button" aria-label="Lihat detail iuran ${esc(p.payerName)}">
                       <td class="tabular" style="font-weight:700;color:var(--text-secondary);">${esc(p.id)}</td>
                       <td><span class="act-title">${esc(p.payerName)}</span><span class="act-sub">${esc(p.unit)}</span></td>
                       <td>${esc(p.period)}</td>
@@ -7762,20 +7925,39 @@
           }, { icon: 'receipt', subtitle: 'Tambahkan pemasukan atau pengeluaran buku kas RT' });
       });
 
+      const verifyPaymentRec = async (pay) => {
+        if (!pay) return;
+        try {
+          if (GasApi.isAvailable()) await GasApi.call('apiVerifyPayment', { id: pay.id, action: 'approve' });
+          pay.status = 'done';
+          state.pendingPayments = state.payments.filter((p) => p.status === 'pending').length;
+          state.paidKk = Math.min(state.totalKk, state.paidKk + 1);
+          state.kasBalance += pay.amount;
+          if (pay.method.toLowerCase().includes('tunai')) state.cashOnHand += pay.amount; else state.bankBalance += pay.amount;
+          state.ledger.unshift({ id: `KAS-${113 + state.ledger.length}`, date: '23 Des 2026', type: 'income', account: pay.method.toLowerCase().includes('tunai') ? 'Tunai' : 'Bank RT', category: 'Iuran Warga', description: `Iuran ${pay.period} — ${pay.payerName}`, amount: pay.amount, recordedBy: prof().name });
+          render(); toast(`Pembayaran ${pay.payerName} diverifikasi.`);
+        } catch (err) { toast(err.message || 'Gagal verifikasi.'); }
+      };
+
       document.querySelectorAll('[data-verify-id]').forEach((b) => {
-        b.addEventListener('click', async () => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
           const pay = state.payments.find((p) => p.id === b.dataset.verifyId);
-          if (!pay) return;
-          try {
-            if (GasApi.isAvailable()) await GasApi.call('apiVerifyPayment', { id: pay.id, action: 'approve' });
-            pay.status = 'done';
-            state.pendingPayments = state.payments.filter((p) => p.status === 'pending').length;
-            state.paidKk = Math.min(state.totalKk, state.paidKk + 1);
-            state.kasBalance += pay.amount;
-            if (pay.method.toLowerCase().includes('tunai')) state.cashOnHand += pay.amount; else state.bankBalance += pay.amount;
-            state.ledger.unshift({ id: `KAS-${113 + state.ledger.length}`, date: '23 Des 2026', type: 'income', account: pay.method.toLowerCase().includes('tunai') ? 'Tunai' : 'Bank RT', category: 'Iuran Warga', description: `Iuran ${pay.period} — ${pay.payerName}`, amount: pay.amount, recordedBy: prof().name });
-            render(); toast(`Pembayaran ${pay.payerName} diverifikasi.`);
-          } catch (err) { toast(err.message || 'Gagal verifikasi.'); }
+          verifyPaymentRec(pay);
+        });
+      });
+
+      document.querySelectorAll('[data-detail-pay]').forEach((row) => {
+        const openPay = () => {
+          const pay = state.payments.find((p) => p.id === row.dataset.detailPay);
+          if (pay && typeof LetterDocUI !== 'undefined') LetterDocUI.openPaymentDetailDrawer(pay, verifyPaymentRec);
+        };
+        row.addEventListener('click', (e) => {
+          if (e.target.closest('button, a, input, select, label')) return;
+          openPay();
+        });
+        row.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPay(); }
         });
       });
     },
