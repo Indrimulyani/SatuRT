@@ -942,7 +942,11 @@
     }
     @media (max-width: 767px) {
       .auth-card { padding: 22px 18px; }
-      .pagination-bar { flex-direction: column; align-items: flex-start; }
+      .pagination-bar { flex-direction: column; align-items: stretch; gap: 10px; }
+      .pg-summary { text-align: center; font-size: 12.5px; }
+      .pg-center { width: 100%; justify-content: center; }
+      .pg-nav-btn { height: 34px; padding: 0 12px; font-size: 12.5px; }
+      .pg-right { width: 100%; justify-content: space-between; gap: 8px; }
     }
 
     .card {
@@ -1863,41 +1867,37 @@
     .bottom-nav {
       display: none;
       position: fixed;
-      left: 12px;
-      right: 12px;
+      left: 14px;
+      right: 14px;
       bottom: 12px;
-      height: 62px;
+      height: 58px;
       background: #1A1A1A;
       border: 0;
       border-radius: var(--r-pill);
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
       z-index: 1070;
-      padding: 6px;
-      gap: 2px;
+      padding: 5px;
+      gap: 4px;
       align-items: center;
       justify-content: space-around;
     }
     .bnav-btn {
       flex: 1;
-      height: 50px;
+      height: 48px;
       border: 0;
       border-radius: var(--r-pill);
       background: transparent;
-      color: rgba(255, 255, 255, 0.80);
+      color: rgba(255, 255, 255, 0.82);
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      font-size: 10.5px;
-      font-weight: 600;
-      white-space: nowrap;
+      gap: 0;
       transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
     }
     .bnav-btn .ico,
     .bnav-btn .ico-sm {
-      width: 19px;
-      height: 19px;
+      width: 22px;
+      height: 22px;
     }
     .bnav-btn:hover { background: rgba(255, 255, 255, 0.14); color: #FFFFFF; }
     .bnav-btn.is-active { background: #FFFFFF; color: #171717; font-weight: 700; }
@@ -1938,15 +1938,86 @@
       .kpi-tile { padding: 14px; min-height: 118px; }
       .mini-cards-3 { grid-template-columns: 1fr 1fr; }
       .mini-cards-3 .mini-card:last-child { grid-column: span 2; }
-      .table-scroll { display: none; }
+      .table-scroll.has-mobile-cards { display: none; }
+      .table-scroll:not(.has-mobile-cards) { display: block; overflow-x: visible; }
+      .table-scroll:not(.has-mobile-cards) .fx-table,
+      .table-scroll:not(.has-mobile-cards) .fx-table tbody { display: block; width: 100%; min-width: 0; }
+      .table-scroll:not(.has-mobile-cards) .fx-table thead { display: none; }
+      .table-scroll:not(.has-mobile-cards) .fx-table tbody tr {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 13px 14px;
+        margin-bottom: 10px;
+        border-radius: 14px;
+        background: var(--surface-subtle);
+        border: 0;
+        height: auto;
+      }
+      .table-scroll:not(.has-mobile-cards) .fx-table tbody tr:last-child { margin-bottom: 0; }
+      .table-scroll:not(.has-mobile-cards) .fx-table tbody td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        text-align: right;
+        min-height: 0;
+        width: 100%;
+        font-size: 13px;
+        white-space: normal;
+      }
+      .table-scroll:not(.has-mobile-cards) .fx-table tbody td > span.act-title,
+      .table-scroll:not(.has-mobile-cards) .fx-table tbody td > span.act-sub { display: block; text-align: right; }
+      .table-scroll:not(.has-mobile-cards) .fx-table tbody td:has(> .act-title) {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        column-gap: 12px;
+        row-gap: 2px;
+        align-items: baseline;
+      }
+      .table-scroll:not(.has-mobile-cards) .fx-table tbody td:has(> .act-title)::before { grid-row: 1 / span 2; align-self: center; }
+      .table-scroll:not(.has-mobile-cards) .fx-table tbody td:has(> .act-title) > .act-title,
+      .table-scroll:not(.has-mobile-cards) .fx-table tbody td:has(> .act-title) > .act-sub { grid-column: 2; justify-self: end; text-align: right; }
+      .table-scroll:not(.has-mobile-cards) .fx-table tbody td[data-label]:not([colspan])::before {
+        content: attr(data-label);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-align: left;
+        flex-shrink: 0;
+      }
+      .table-scroll:not(.has-mobile-cards) .fx-table tbody td[colspan] {
+        display: block;
+        text-align: center;
+        padding: 0;
+      }
+      .table-scroll:not(.has-mobile-cards) .fx-table tbody td[colspan]::before { display: none; }
+      .table-scroll:not(.has-mobile-cards) .fx-table tbody td[data-label="Aksi"] {
+        padding-top: 9px;
+        margin-top: 2px;
+        border-top: 1px solid var(--border-hairline);
+        justify-content: flex-end;
+      }
+      .table-scroll:not(.has-mobile-cards) .fx-table tbody td[data-label="Aksi"]::before { margin-right: auto; }
       .mobile-cards { display: flex; }
-      .pill-search { flex: 1; min-width: 150px; }
+      .table-head-bar { flex-direction: column; align-items: stretch; gap: 10px; }
+      .mod-filter-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+      .mod-filter-group .pill-search { grid-column: 1 / -1; width: 100%; min-width: 0; }
+      .mod-filter-group .dd-filter-wrap,
+      .mod-filter-group .filter-seg { width: 100%; min-width: 0; }
+      .mod-filter-group .dd-filter-btn { width: 100%; justify-content: space-between; }
+      .mod-filter-group .filter-reset-btn { grid-column: 1 / -1; justify-self: start; }
+      .greeting-row .btn-pill.btn-brand { width: 100%; justify-content: center; }
+      .pill-search { flex: 1; min-width: 0; width: 100%; }
       .pill-search input { width: 100%; }
       .field-row-2, .template-grid, .attach-grid { grid-template-columns: 1fr; }
       .form-main-card, .summary-panel { padding: 18px; }
       .bottom-nav { display: flex; }
       .toast-region { bottom: 82px; }
-      .btn-pill { min-height: 42px; }
+      .btn-pill { min-height: 40px; }
     }
 
     /* =====================================================================
@@ -5369,7 +5440,7 @@
         navigate(b.dataset.drawerGroup);
       }));
 
-      // Mobile Bottom Nav (Dark Charcoal matching Desktop Topbar)
+      // Mobile Bottom Nav (Dark Charcoal Pill — Icons Only!)
       const bNav = document.getElementById('bottomNav');
       bNav.innerHTML = [
         { id: 'dashboard', label: 'Beranda', icon: 'grid' },
@@ -5377,8 +5448,8 @@
         { id: 'keuangan', label: 'Keuangan', icon: 'wallet' },
         { id: 'komunitas', label: 'Info', icon: 'mega' }
       ].map((x) => `
-        <button type="button" class="bnav-btn ${!isDrawerOpen && state.page === x.id ? 'is-active' : ''}" data-nav="${x.id}">${ICONS[x.icon]}<span>${x.label}</span></button>
-      `).join('') + `<button type="button" class="bnav-btn ${isDrawerOpen ? 'is-active' : ''}" id="bMenuBtn" aria-expanded="${isDrawerOpen ? 'true' : 'false'}">${ICONS.menu}<span>Menu</span></button>`;
+        <button type="button" class="bnav-btn ${!isDrawerOpen && state.page === x.id ? 'is-active' : ''}" data-nav="${x.id}" aria-label="${x.label}" title="${x.label}">${ICONS[x.icon]}</button>
+      `).join('') + `<button type="button" class="bnav-btn ${isDrawerOpen ? 'is-active' : ''}" id="bMenuBtn" aria-label="Menu" title="Menu" aria-expanded="${isDrawerOpen ? 'true' : 'false'}">${ICONS.menu}</button>`;
       bNav.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', () => { closeDrawer(); navigate(b.dataset.nav); }));
       document.getElementById('bMenuBtn').addEventListener('click', () => {
         if (document.getElementById('mobileDrawer').classList.contains('is-open')) closeDrawer();
@@ -5706,7 +5777,7 @@
                   <span>Ubah kata kunci pencarian atau filter status di atas.</span>
                 </div>
               ` : `
-                <div class="table-scroll">
+                <div class="table-scroll has-mobile-cards">
                   <table class="fx-table">
                     <thead>
                       <tr>
@@ -6010,6 +6081,17 @@
         if (f1) f1.addEventListener('click', () => navigate('surat-baru'));
         document.getElementById('goFormBtn').addEventListener('click', () => navigate('surat-baru'));
         document.getElementById('goDashBtn').addEventListener('click', () => navigate('dashboard'));
+      }
+      // Label kolom otomatis untuk tampilan card responsif mobile di seluruh tabel sub-modul
+      if (area) {
+        area.querySelectorAll('.table-scroll:not(.has-mobile-cards) .fx-table').forEach((tbl) => {
+          const headers = Array.from(tbl.querySelectorAll('thead th')).map((th) => th.textContent.trim());
+          tbl.querySelectorAll('tbody tr').forEach((tr) => {
+            tr.querySelectorAll('td').forEach((td, i) => {
+              if (!td.hasAttribute('colspan') && headers[i]) td.setAttribute('data-label', headers[i]);
+            });
+          });
+        });
       }
     }
 
