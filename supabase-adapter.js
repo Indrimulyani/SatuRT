@@ -77,9 +77,30 @@
     };
   }
 
+  async function getAuthUserFast() {
+    const { data: sessionData } = await sb.auth.getSession();
+    if (sessionData && sessionData.session && sessionData.session.user) return sessionData.session.user;
+    const { data: userData, error } = await sb.auth.getUser();
+    if (error || !userData || !userData.user) throw new Error('AUTH_REQUIRED: Silakan masuk terlebih dahulu.');
+    return userData.user;
+  }
+
   async function logAudit(email, action, mod, targetId, detail) {
     try {
       await sb.from('audit_log').insert({ actor_email: email || '', action, module: mod, target_id: String(targetId || ''), detail: String(detail || '') });
+    } catch (_e) {}
+  }
+
+  async function pushNotification(recipientEmail, mod, targetId, message) {
+    try {
+      await sb.from('notifications').insert({
+        id: makeId('NTF'),
+        recipient_email: String(recipientEmail || 'ALL').trim().toLowerCase() === 'all' ? 'ALL' : String(recipientEmail).trim().toLowerCase(),
+        module: mod,
+        target_id: String(targetId || ''),
+        message: String(message || ''),
+        is_read: false
+      });
     } catch (_e) {}
   }
 
@@ -232,23 +253,32 @@
   }
 
   async function uploadAttachments(letterId, uploads) {
-    const out = [];
-    for (const u of (uploads || [])) {
-      if (!u.dataUrl) { out.push(u); continue; }
+    const list = Array.isArray(uploads) ? uploads : [];
+    if (!list.length) return [];
+    const now = Date.now();
+    return Promise.all(list.map(async (u, idx) => {
+      if (!u.dataUrl) return u;
       try {
         const res = await fetch(u.dataUrl);
         const blob = await res.blob();
-        const safeName = `${Date.now()}_${String(u.name || 'file').replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+        const safeName = `${now}_${idx}_${String(u.name || 'file').replace(/[^a-zA-Z0-9._-]/g, '_')}`;
         const path = `${letterId}/${safeName}`;
         const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: u.mime || blob.type, upsert: true });
-        if (error) { out.push(u); continue; }
+        if (error) return u;
         const { data: signed } = await sb.storage.from(BUCKET).createSignedUrl(path, 60 * 60 * 24 * 30);
-        out.push({ label: u.label, name: u.name, mime: u.mime, sizeKb: u.sizeKb, path, url: signed ? signed.signedUrl : '', dataUrl: String(u.mime || '').startsWith('image/') && u.sizeKb < 400 ? u.dataUrl : '' });
+        return {
+          label: u.label,
+          name: u.name,
+          mime: u.mime,
+          sizeKb: u.sizeKb,
+          path,
+          url: signed ? signed.signedUrl : '',
+          dataUrl: String(u.mime || '').startsWith('image/') && u.sizeKb < 400 ? u.dataUrl : ''
+        };
       } catch (_e) {
-        out.push(u);
+        return u;
       }
-    }
-    return out;
+    }));
   }
 
   const handlers = {
@@ -377,24 +407,26 @@
     },
 
     async apiSubmitLetter(p) {
-      const { data: { user } } = await sb.auth.getUser();
+      const user = await getAuthUserFast();
       const id = makeId('SRT');
       const atts = await uploadAttachments(id, p.uploads);
       const titleMap = { domisili: 'Surat Domisili', usaha: 'Keterangan Usaha', skck: 'Pengantar SKCK', lainnya: 'Keterangan Lainnya' };
       const title = titleMap[p.template] || 'Surat Pengantar';
       const status = p.mode === 'active' ? 'pending' : 'progress';
       const { error } = await sb.from('letters').insert({
-        id, template_id: p.template, title, applicant_name: p.applicant, applicant_email: user.email,
+        id, template_id: p.template, title, applicant_name: p.applicant, applicant_email: (user.email || '').toLowerCase(),
         unit: p.unit, purpose: p.purpose, extra_fields_json: p.extraFields || {}, attachments_json: atts,
         mode: p.mode, status, notif_status: p.notifStatus !== false, copy_email: Boolean(p.copyEmail)
       });
       if (error) throw new Error(error.message);
-      await logAudit(user.email, 'SUBMIT_LETTER', 'surat', id, title);
+      // Jalankan audit log & notifikasi di background agar respon pengajuan surat jauh lebih cepat
+      logAudit(user.email, 'SUBMIT_LETTER', 'surat', id, title);
+      pushNotification('ALL', 'administrasi', id, `Pengajuan baru: ${title} oleh ${p.applicant} (${p.unit}).`);
       return { id, kind: 'surat', templateId: p.template, title, actor: p.applicant, loc: p.unit, status, date: fmtDateId(new Date()), note: p.purpose, extraFields: p.extraFields || {}, attachments: atts };
     },
 
     async apiApproveLetter(p) {
-      const { data: { user } } = await sb.auth.getUser();
+      const user = await getAuthUserFast();
       const { data: prof } = await sb.from('profiles').select('full_name').eq('user_id', user.id).single();
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let code = 'SRT-';
@@ -402,14 +434,19 @@
       const now = new Date();
       const letterNumber = `${String(p.id).slice(-3)}/RT05-RW03/${now.getMonth() + 1}/${now.getFullYear()}`;
       const signer = (prof && prof.full_name) || user.email;
-      const { error } = await sb.from('letters').update({
+      const { data: updated, error } = await sb.from('letters').update({
         letter_number: letterNumber, verify_code: code, status: 'done',
         signed_by: signer, signed_role: p.signerRole || 'Ketua RT 05 / RW 03',
         signed_at: now.toISOString(), signature_data: p.signatureData,
         reviewer_note: p.note || '', updated_at: now.toISOString()
-      }).eq('id', p.id);
+      }).eq('id', p.id).select('title,applicant_email,applicant_name').single();
       if (error) throw new Error(error.message);
-      await logAudit(user.email, 'APPROVE_LETTER', 'surat', p.id, letterNumber);
+      const recipient = (updated && updated.applicant_email) ? updated.applicant_email.toLowerCase() : 'ALL';
+      const docTitle = (updated && updated.title) || 'Surat Pengantar';
+      await Promise.all([
+        logAudit(user.email, 'APPROVE_LETTER', 'surat', p.id, letterNumber),
+        pushNotification(recipient, 'administrasi', p.id, `Surat ${docTitle} (${letterNumber}) Anda telah disetujui oleh ${signer} dan siap diunduh dengan QR ${code}.`)
+      ]);
       return { letterNumber, verifyCode: code, signedBy: signer, signedRole: p.signerRole || 'Ketua RT 05 / RW 03', signedAt: fmtDateId(now), signatureData: p.signatureData };
     },
 
@@ -419,10 +456,23 @@
     },
 
     async apiUpdateActivityStatus(p) {
-      const tbl = p.kind === 'surat' ? 'letters' : 'reports';
-      const patch = p.kind === 'surat' ? { status: p.status, reviewer_note: p.note || '', updated_at: new Date().toISOString() } : { status: p.status, resolution_note: p.note || '', updated_at: new Date().toISOString() };
-      const { error } = await sb.from(tbl).update(patch).eq('id', p.id);
+      const isSurat = p.kind === 'surat';
+      const tbl = isSurat ? 'letters' : 'reports';
+      const nowIso = new Date().toISOString();
+      const patch = isSurat
+        ? { status: p.status, reviewer_note: p.note || '', updated_at: nowIso }
+        : { status: p.status, resolution_note: p.note || '', updated_at: nowIso };
+      const selCols = isSurat ? 'title,applicant_email' : 'title,reporter_email';
+      const { data: updated, error } = await sb.from(tbl).update(patch).eq('id', p.id).select(selCols).single();
       if (error) throw new Error(error.message);
+      const targetEmail = updated ? (isSurat ? updated.applicant_email : updated.reporter_email) : '';
+      if (targetEmail) {
+        const labelMap = { pending: 'Menunggu', progress: 'Dalam Proses', done: 'Selesai', rejected: 'Ditolak' };
+        const stLabel = labelMap[p.status] || p.status;
+        const kindLabel = isSurat ? 'Surat' : 'Laporan';
+        const noteSuffix = p.note ? ` — Catatan: ${p.note}` : '';
+        await pushNotification(targetEmail, isSurat ? 'administrasi' : 'pelaporan', p.id, `${kindLabel} "${updated.title}" diperbarui menjadi ${stLabel}${noteSuffix}.`);
+      }
       return { ok: true };
     },
 
