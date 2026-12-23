@@ -540,8 +540,13 @@
     .help-contact-phone { font-size: 12px; font-weight: 600; color: var(--brand-700); white-space: nowrap; }
 
     .pop-head { padding: 13px 16px; border-bottom: 1px solid var(--border-hairline); display: flex; align-items: center; justify-content: space-between; font-size: 13.5px; font-weight: 700; }
-    .pop-row { display: flex; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border-hairline); }
+    .pop-row { display: flex; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border-hairline); transition: background .15s ease; }
     .pop-row.is-unread { background: var(--sec-50); }
+    .pop-row.is-clickable { cursor: pointer; }
+    .pop-row.is-clickable:hover { background: var(--surface-subtle); }
+    .pop-row.is-unread.is-clickable:hover { background: #F5E2DA; }
+    .pop-row-body { flex: 1; min-width: 0; }
+    .pop-row-cta { display: inline-flex; align-items: center; gap: 3px; font-size: 11.5px; font-weight: 700; color: var(--brand-700); margin-top: 4px; }
     .pop-row:last-child { border-bottom: 0; }
     .pop-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-control); margin-top: 6px; flex-shrink: 0; }
     .pop-row.is-unread .pop-dot { background: var(--sec-600); }
@@ -2038,8 +2043,11 @@
     .bar-fill-info { height: 100%; border-radius: var(--r-pill); background: var(--badge-info); }
     .bar-fill-success { height: 100%; border-radius: var(--r-pill); background: var(--badge-success); }
 
-    .notif-full-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 14px; background: var(--surface-subtle); }
+    .notif-full-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 14px; background: var(--surface-subtle); transition: background .15s ease, transform .15s ease; }
     .notif-full-row.is-unread { background: var(--sec-50); }
+    .notif-full-row.is-clickable { cursor: pointer; }
+    .notif-full-row.is-clickable:hover { background: var(--border-hairline); transform: translateY(-1px); }
+    .notif-full-row.is-unread.is-clickable:hover { background: #F5E2DA; }
 
     .role-check-group { display: flex; flex-wrap: wrap; gap: 8px; }
     .role-toggle {
@@ -3541,7 +3549,7 @@
               issued = { letterNumber: `${seq}/RT05-RW03/XII/2026`, verifyCode: code, signedBy: prof().name, signedRole: roleDefault, signedAt: '23 Des 2026', signatureData: sigData };
             }
             Object.assign(item, issued, { status: 'done' });
-            state.notifications.unshift({ id: `NTF-${Date.now()}`, module: 'surat', text: `Surat ${issued.letterNumber} selesai ditandatangani & siap diunduh.`, time: 'Baru saja', unread: true });
+            state.notifications.unshift({ id: `NTF-${Date.now()}`, module: 'surat', targetId: item.id, text: `Surat ${issued.letterNumber} selesai ditandatangani & siap diunduh.`, time: 'Baru saja', unread: true });
             render();
             this.openDetailDrawer(item);
             toast(`Surat ${issued.letterNumber} diterbitkan dengan QR ${issued.verifyCode}.`);
@@ -5293,16 +5301,32 @@
         });
       });
 
-      // Notifications
+      // Notifications (Clickable — direct to detail drawer or target sub-module!)
       const unread = state.notifications.filter((n) => n.unread).length;
       const nb = document.getElementById('notifCount');
       nb.textContent = unread;
       nb.style.display = unread > 0 ? 'inline-flex' : 'none';
-      document.getElementById('notifList').innerHTML = state.notifications.slice(0, 5).map((n) => `
-        <div class="pop-row ${n.unread ? 'is-unread' : ''}">
-          <span class="pop-dot"></span>
-          <div><p class="pop-text">${esc(n.text)}</p><span class="pop-time">${esc(n.time)}</span></div>
-        </div>`).join('') + `<div style="padding:10px 16px;text-align:center;background:var(--surface-subtle);"><button type="button" class="btn-pill btn-ghost btn-pill-sm" id="openNotifCenterBtn">Buka Notification Center</button></div>`;
+      const notifEl = document.getElementById('notifList');
+      const topNotifs = state.notifications.slice(0, 5);
+      notifEl.innerHTML = (topNotifs.length === 0
+        ? `<div class="pop-row"><div class="pop-row-body"><p class="pop-text" style="color:var(--text-muted);font-weight:500;">Belum ada notifikasi.</p></div></div>`
+        : topNotifs.map((n) => `
+          <div class="pop-row is-clickable ${n.unread ? 'is-unread' : ''}" role="button" tabindex="0" data-notif-open="${esc(n.id)}">
+            <span class="pop-dot"></span>
+            <div class="pop-row-body">
+              <p class="pop-text">${esc(n.text)}</p>
+              <span class="pop-time">${esc(n.time)}</span>
+              <div class="pop-row-cta">Lihat detail →</div>
+            </div>
+          </div>`).join('')) + `<div style="padding:10px 16px;text-align:center;background:var(--surface-subtle);"><button type="button" class="btn-pill btn-ghost btn-pill-sm" id="openNotifCenterBtn">Buka Notification Center</button></div>`;
+      notifEl.querySelectorAll('[data-notif-open]').forEach((el) => {
+        const go = () => {
+          const item = state.notifications.find((x) => x.id === el.dataset.notifOpen);
+          if (item && typeof openNotificationTarget === 'function') openNotificationTarget(item);
+        };
+        el.addEventListener('click', go);
+        el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+      });
       const oncb = document.getElementById('openNotifCenterBtn');
       if (oncb) oncb.addEventListener('click', () => navigate('notifikasi'));
 
@@ -5359,6 +5383,73 @@
         if (document.getElementById('mobileDrawer').classList.contains('is-open')) closeDrawer();
         else openDrawer();
       });
+    }
+
+    function openNotificationTarget(n) {
+      if (!n) return;
+      if (n.unread) {
+        n.unread = false;
+        if (GasApi.isAvailable() && n.id) {
+          GasApi.call('apiMarkNotificationRead', n.id).catch(() => {});
+        }
+      }
+      closePopovers();
+      const mod = String(n.module || '').toLowerCase();
+      const rawTid = String(n.targetId || '').trim();
+      const tid = rawTid || ((String(n.text || '').match(/\b(SRT|LPR|BYR|PJM|ANN|PNG|EVT|KGT|INV|BKP)-[A-Z0-9]+\b/i) || [])[0] || '');
+      const upperTid = tid.toUpperCase();
+
+      if (upperTid.startsWith('SRT-') || mod === 'surat' || mod === 'administrasi') {
+        state.subTab.administrasi = 'surat';
+        navigate('administrasi');
+        const item = tid ? state.activities.find((a) => a.id === tid && a.kind === 'surat') : null;
+        if (item && typeof LetterDocUI !== 'undefined') LetterDocUI.openDetailDrawer(item);
+        return;
+      }
+      if (upperTid.startsWith('LPR-') || mod === 'pelaporan') {
+        state.subTab.komunitas = 'pelaporan';
+        navigate('komunitas');
+        const item = tid ? state.activities.find((a) => a.id === tid && a.kind === 'laporan') : null;
+        if (item && typeof LetterDocUI !== 'undefined') LetterDocUI.openGenericDetailDrawer(item);
+        return;
+      }
+      if (upperTid.startsWith('BYR-') || mod === 'keuangan') {
+        state.subTab.keuangan = 'verifikasi';
+        if (tid && state.payments.some((p) => p.id === tid)) state.filters.payQ = tid;
+        navigate('keuangan');
+        return;
+      }
+      if (upperTid.startsWith('PJM-') || mod === 'fasilitas' || mod === 'aset') {
+        state.subTab.aset = 'fasilitas';
+        navigate('aset');
+        return;
+      }
+      if (upperTid.startsWith('INV-') || mod === 'inventaris') {
+        state.subTab.aset = 'inventaris';
+        navigate('aset');
+        return;
+      }
+      if (upperTid.startsWith('ANN-') || upperTid.startsWith('PNG-') || mod === 'komunikasi') {
+        state.subTab.komunitas = 'pengumuman';
+        navigate('komunitas');
+        return;
+      }
+      if (upperTid.startsWith('EVT-') || upperTid.startsWith('KGT-') || mod === 'kegiatan') {
+        state.subTab.komunitas = 'kegiatan';
+        navigate('komunitas');
+        return;
+      }
+      if (mod === 'warga') {
+        state.subTab.administrasi = 'warga';
+        navigate('administrasi');
+        return;
+      }
+      if (upperTid.startsWith('BKP-') || mod === 'sistem') {
+        state.subTab.sistem = 'backup';
+        navigate('sistem');
+        return;
+      }
+      navigate('dashboard');
     }
 
     function navigate(target) {
@@ -6101,7 +6192,7 @@
             };
           }
           state.activities.unshift(created);
-          state.notifications.unshift({ id: `NTF-${Date.now()}`, module: 'surat', text: `${created.id} (${created.title}) berhasil ${f.mode === 'active' ? 'diajukan' : 'disimpan sebagai draft'}.`, time: 'Baru saja', unread: true });
+          state.notifications.unshift({ id: `NTF-${Date.now()}`, module: 'surat', targetId: created.id, text: `${created.id} (${created.title}) berhasil ${f.mode === 'active' ? 'diajukan' : 'disimpan sebagai draft'}.`, time: 'Baru saja', unread: true });
           const wasActive = f.mode === 'active';
           f.purpose = ''; f.extraFields = {}; f.uploads = {};
           state.subTab.administrasi = 'surat';
@@ -7816,10 +7907,10 @@
               </div>
             </div>
             ${list.length === 0 ? `<div class="table-empty-fill"><strong>Tidak ada notifikasi</strong><span>Tidak ada pemberitahuan pada filter ini.</span></div>` : list.map((n) => `
-              <div class="notif-full-row ${n.unread ? 'is-unread' : ''}">
-                <div>
+              <div class="notif-full-row is-clickable ${n.unread ? 'is-unread' : ''}" role="button" tabindex="0" data-nc-open="${esc(n.id)}">
+                <div style="flex:1;min-width:0;">
                   <div style="font-size:13.5px;font-weight:700;color:var(--text-primary);">${esc(n.text)}</div>
-                  <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">${esc(n.time)} · ${esc(n.module || 'sistem')}</div>
+                  <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">${esc(n.time)} · ${esc(n.module || 'sistem')} <span style="color:var(--brand-700);font-weight:700;margin-left:6px;">Buka detail →</span></div>
                 </div>
                 <span class="pill-badge pb-sm ${n.unread ? 'pb-terra' : 'pb-neutral'}">${n.unread ? 'Baru' : 'Dibaca'}</span>
               </div>`).join('')}
@@ -7829,6 +7920,14 @@
 
     bindNotifikasi() {
       document.querySelectorAll('[data-nf]').forEach((b) => b.addEventListener('click', () => { state.subTab.notifFilter = b.dataset.nf; render(); }));
+      document.querySelectorAll('[data-nc-open]').forEach((el) => {
+        const go = () => {
+          const item = state.notifications.find((x) => x.id === el.dataset.ncOpen);
+          if (item && typeof openNotificationTarget === 'function') openNotificationTarget(item);
+        };
+        el.addEventListener('click', go);
+        el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+      });
       document.getElementById('ncMarkAllBtn').addEventListener('click', async () => {
         if (GasApi.isAvailable()) await GasApi.call('apiMarkNotificationRead', 'ALL');
         state.notifications.forEach((n) => { n.unread = false; });

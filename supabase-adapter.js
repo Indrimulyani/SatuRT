@@ -253,7 +253,7 @@
       facilities: (facRes.data || []).map((f) => ({ id: f.id, name: f.name, location: f.location, capacity: Number(f.capacity || 0), status: f.status, rules: f.rules })),
       bookings: (bookRes.data || []).map((b) => ({ id: b.id, facilityId: b.facility_id, facilityName: b.facility_name, applicantName: b.applicant_name, unit: b.unit, bookDate: b.book_date, session: b.session, purpose: b.purpose, status: b.status })),
       inventory: (invRes.data || []).map((i) => ({ id: i.id, name: i.name, category: i.category, qty: Number(i.qty || 1), condition: i.condition, location: i.location, notes: i.notes, updatedAt: fmtDateId(i.updated_at) })),
-      notifications: (notifRes.data || []).map((n) => ({ id: n.id, module: n.module, text: n.message, time: fmtDateId(n.created_at), unread: !n.is_read })),
+      notifications: (notifRes.data || []).map((n) => ({ id: n.id, module: n.module, targetId: n.target_id || '', text: n.message, time: fmtDateId(n.created_at), unread: !n.is_read })),
       auditLogs: (auditRes.data || []).map((l) => ({ timestamp: fmtDateId(l.timestamp), actor: l.actor_email, action: l.action, module: l.module, targetId: l.target_id, detail: l.detail })),
       backups: (bkpRes.data || []).map((b) => ({ id: b.id, fileName: b.file_name, fileUrl: b.file_url, sizeLabel: b.size_label, createdBy: b.created_by, status: b.status, date: fmtDateId(b.created_at) })),
       usersList,
