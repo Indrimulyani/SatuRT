@@ -1067,6 +1067,7 @@
 
     .finexy-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; }
     .g-col-4 { grid-column: span 4; }
+    .g-col-6 { grid-column: span 6; }
     .g-col-8 { grid-column: span 8; }
     .stack-col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 
@@ -1074,7 +1075,7 @@
     .dash-top-card { padding: 16px; }
     .bal-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .bal-label { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
-    .bal-amount { margin: 4px 0 12px; font-size: 26px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; color: var(--text-primary); }
+    .bal-amount { margin: 8px 0 14px; font-size: 28px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.12; color: var(--text-primary); }
     .bal-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: var(--text-muted); margin-bottom: 12px; flex-wrap: wrap; }
 
     .cta-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
@@ -1144,14 +1145,14 @@
     .kpi-tile {
       position: relative;
       border-radius: 14px;
-      padding: 14px;
+      padding: 12px 14px;
       background: var(--surface-subtle);
       border: 0;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 6px;
-      min-height: 108px;
+      gap: 4px;
+      min-height: 90px;
       min-width: 0;
     }
 
@@ -1213,7 +1214,7 @@
     .leg-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 
     .chart-svg-box { position: relative; width: 100%; flex: 1; display: flex; align-items: flex-end; }
-    .chart-svg-box svg { width: 100%; height: auto; aspect-ratio: 560 / 150; max-height: 168px; display: block; }
+    .chart-svg-box svg { width: 100%; height: auto; aspect-ratio: 560 / 150; max-height: 136px; display: block; }
     .chart-tip {
       position: absolute;
       pointer-events: none;
@@ -2086,10 +2087,10 @@
       }
       .greeting-row > div:not(:first-child) > .btn-pill:only-child { grid-column: 1 / -1; }
       .finexy-grid { grid-template-columns: 1fr; gap: 14px; }
-      .g-col-4, .g-col-8, .finexy-grid .chart-col { grid-column: span 1; }
+      .g-col-4, .g-col-6, .g-col-8, .finexy-grid .chart-col { grid-column: span 1; }
       .card { padding: 16px; }
       .kpi-wrapper { padding: 12px; gap: 10px; }
-      .kpi-tile { padding: 14px; min-height: 118px; }
+      .kpi-tile { padding: 12px 14px; min-height: 98px; }
       .mini-cards-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
       .mini-card { padding: 7px 8px; border-radius: 11px; }
       .mini-card-lbl { font-size: 10.5px; }
@@ -6118,6 +6119,10 @@
       const p = prof();
       const canApprove = can('surat.approve');
       const canFinance = can('keuangan.manage');
+      const roleNamesLower = Array.isArray(p.roles) ? p.roles.map((r) => String(r || '').trim().toLowerCase()).filter(Boolean) : [];
+      const isWargaOnly = roleNamesLower.length > 0
+        ? roleNamesLower.every((r) => r === 'warga')
+        : (!canApprove && !canFinance && !can('warga.manage') && !can('pelaporan.manage') && !can('settings.manage'));
       const pendingSurat = state.activities.filter((a) => a.kind === 'surat' && a.status === 'pending').length;
       const openReports = state.activities.filter((a) => a.kind === 'laporan' && a.status !== 'done').length;
       const pct = state.totalKk > 0 ? Math.min(100, Math.round((state.paidKk / state.totalKk) * 100)) : 0;
@@ -6163,7 +6168,7 @@
 
         <div class="finexy-grid">
           <!-- ROW 1, COL 1 -->
-          <section class="card dash-top-card g-col-4">
+          <section class="card dash-top-card ${isWargaOnly ? 'g-col-6' : 'g-col-4'}">
             <div class="bal-top">
               <span class="card-title-with-ico">
                 <span class="card-title-ico" aria-hidden="true">${ICONS.wallet}</span>
@@ -6172,10 +6177,6 @@
               <span class="pill-badge pb-sm pb-neutral">Des 2026</span>
             </div>
             <div class="bal-amount tabular">${rp(state.kasBalance)}</div>
-            <div class="cta-pair">
-              <button type="button" class="btn-pill btn-brand" id="ctaAjukanSurat">${ICONS.plus}<span>Ajukan Surat</span></button>
-              <button type="button" class="btn-pill btn-soft" id="ctaSecondaryKas">${canFinance ? 'Verifikasi' : 'Riwayat Iuran'}</button>
-            </div>
             <div class="mini-group-box ${state.miniGroupExpanded ? 'is-expanded' : ''}" id="miniGroupBox">
               <button type="button" class="mini-section-head mini-group-toggle" id="miniGroupToggle" aria-expanded="${state.miniGroupExpanded ? 'true' : 'false'}">
                 <span>Ringkasan <span class="mini-sep">| 3 pos utama</span></span>
@@ -6202,7 +6203,7 @@
           </section>
 
           <!-- ROW 1, COL 2: KPI 2x2 -->
-          <section class="card kpi-wrapper g-col-4" aria-label="Indikator utama RT">
+          <section class="card kpi-wrapper ${isWargaOnly ? 'g-col-6' : 'g-col-4'}" aria-label="Indikator utama RT">
             ${kpis.map((k) => `
               <div class="kpi-tile ${k.mode === 'hero' ? 'is-hero' : (k.mode === 'warm' ? 'is-warm-tint' : '')}">
                 <div class="kpi-top">
@@ -6215,6 +6216,7 @@
             `).join('')}
           </section>
 
+          ${!isWargaOnly ? `
           <!-- ROW 1, COL 3: STACKED BAR CHART (TEAL vs TERRACOTTA) -->
           <section class="card dash-top-card g-col-4 chart-col">
             <div class="card-head" style="margin-bottom:6px;">
@@ -6240,9 +6242,11 @@
               </div>
             </div>
           </section>
+          ` : ''}
 
           <!-- ROW 2, COL 1 -->
           <div class="g-col-4 stack-col">
+            ${!isWargaOnly ? `
             <section class="card card-highlight-brand">
               <div class="card-head" style="margin-bottom:4px;align-items:center;">
                 <span class="card-title-with-ico">
@@ -6259,6 +6263,7 @@
                 <span>${state.totalKk} KK total</span>
               </div>
             </section>
+            ` : ''}
 
             <section class="card">
               <div class="card-head" style="margin-bottom:12px;">
@@ -6861,8 +6866,10 @@
         if (box) box.classList.toggle('is-expanded', state.miniGroupExpanded);
         mgt.setAttribute('aria-expanded', String(state.miniGroupExpanded));
       });
-      document.getElementById('ctaAjukanSurat').addEventListener('click', () => navigate('surat-baru'));
-      document.getElementById('ctaSecondaryKas').addEventListener('click', () => {
+      const ctaAj = document.getElementById('ctaAjukanSurat');
+      if (ctaAj) ctaAj.addEventListener('click', () => navigate('surat-baru'));
+      const ctaSk = document.getElementById('ctaSecondaryKas');
+      if (ctaSk) ctaSk.addEventListener('click', () => {
         if (can('keuangan.manage') && state.pendingPayments > 0) {
           state.pendingPayments -= 1; state.paidKk = Math.min(state.totalKk, state.paidKk + 1); state.kasBalance += 50000;
           render(); toast('1 pembayaran iuran terverifikasi (+Rp 50.000).');
