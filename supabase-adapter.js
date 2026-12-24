@@ -209,7 +209,8 @@
 
     const letters = (lettersRes.data || []).map((l) => ({
       id: l.id, kind: 'surat', templateId: l.template_id, letterNumber: l.letter_number,
-      verifyCode: l.verify_code, title: l.title, actor: l.applicant_name, loc: l.unit,
+      verifyCode: l.verify_code, title: l.title, actor: l.applicant_name,
+      applicantEmail: (l.applicant_email || '').toLowerCase(), loc: l.unit,
       status: l.status, date: fmtDateId(l.created_at), note: l.purpose,
       reviewerNote: l.reviewer_note, extraFields: l.extra_fields_json || {},
       attachments: l.attachments_json || [], signedBy: l.signed_by,
@@ -490,7 +491,36 @@
       // Jalankan audit log & notifikasi pengurus (PERM:surat.approve) di background agar submit cepat & privat per warga
       logAudit(user.email, 'SUBMIT_LETTER', 'surat', id, title);
       pushNotification('PERM:surat.approve', 'administrasi', id, `Pengajuan baru: ${title} oleh ${p.applicant} (${p.unit}).`);
-      return { id, kind: 'surat', templateId: p.template, title, actor: p.applicant, loc: p.unit, status, date: fmtDateId(new Date()), note: p.purpose, extraFields: p.extraFields || {}, attachments: atts };
+      return { id, kind: 'surat', templateId: p.template, title, actor: p.applicant, applicantEmail: (user.email || '').toLowerCase(), loc: p.unit, status, date: fmtDateId(new Date()), note: p.purpose, extraFields: p.extraFields || {}, attachments: atts };
+    },
+
+    async apiResubmitLetter(p) {
+      const user = await getAuthUserFast();
+      const rawList = Array.isArray(p.uploads) ? p.uploads : [];
+      const kept = rawList.filter((u) => u && u.path && !u.isNew);
+      const fresh = rawList.filter((u) => u && (!u.path || u.isNew));
+      const uploadedFresh = fresh.length ? await uploadAttachments(p.id, fresh) : [];
+      const atts = kept.concat(uploadedFresh);
+      const titleMap = { domisili: 'Surat Domisili', usaha: 'Keterangan Usaha', skck: 'Pengantar SKCK', lainnya: 'Keterangan Lainnya' };
+      const title = titleMap[p.template] || 'Surat Pengantar';
+      const nowIso = new Date().toISOString();
+      const { error } = await sb.from('letters').update({
+        template_id: p.template,
+        title,
+        applicant_name: p.applicant,
+        unit: p.unit,
+        purpose: p.purpose,
+        extra_fields_json: p.extraFields || {},
+        attachments_json: atts,
+        mode: 'active',
+        status: 'pending',
+        reviewer_note: '',
+        updated_at: nowIso
+      }).eq('id', p.id);
+      if (error) throw new Error(error.message);
+      logAudit(user.email, 'RESUBMIT_LETTER', 'surat', p.id, title);
+      pushNotification('PERM:surat.approve', 'administrasi', p.id, `Revisi surat ${title} (${p.id}) dikirim ulang oleh ${p.applicant} (${p.unit}).`);
+      return { id: p.id, kind: 'surat', templateId: p.template, title, actor: p.applicant, applicantEmail: (user.email || '').toLowerCase(), loc: p.unit, status: 'pending', reviewerNote: '', date: fmtDateId(new Date()), note: p.purpose, extraFields: p.extraFields || {}, attachments: atts };
     },
 
     async apiApproveLetter(p) {
@@ -535,7 +565,7 @@
       if (error) throw new Error(error.message);
       const targetEmail = updated ? (isSurat ? updated.applicant_email : updated.reporter_email) : '';
       if (targetEmail) {
-        const labelMap = { pending: 'Menunggu', progress: 'Dalam Proses', done: 'Selesai', rejected: 'Ditolak' };
+        const labelMap = { pending: 'Menunggu', progress: 'Dalam Proses', revision: 'Perlu Revisi', done: 'Selesai', rejected: 'Ditolak' };
         const stLabel = labelMap[p.status] || p.status;
         const kindLabel = isSurat ? 'Surat' : 'Laporan';
         const noteSuffix = p.note ? ` — Catatan: ${p.note}` : '';

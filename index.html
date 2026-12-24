@@ -1420,8 +1420,9 @@
     .form-page-title { margin: 0; font-size: 25px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-primary); }
     .form-page-sub { margin: 3px 0 0; font-size: 13.5px; font-weight: 500; color: var(--text-muted); }
 
-    .form-split { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(310px, 1fr); gap: 20px; align-items: start; }
-    .form-main-card { background: var(--surface); border: 0; border-radius: var(--r-card); box-shadow: none; padding: 24px; display: flex; flex-direction: column; gap: 24px; }
+    .form-split { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(310px, 1fr); gap: 20px; align-items: start; min-width: 0; max-width: 100%; }
+    .form-split > * { min-width: 0; max-width: 100%; }
+    .form-main-card { background: var(--surface); border: 0; border-radius: var(--r-card); box-shadow: none; padding: 24px; display: flex; flex-direction: column; gap: 24px; min-width: 0; max-width: 100%; }
     .form-section { display: flex; flex-direction: column; gap: 14px; padding-bottom: 22px; border-bottom: 1px solid var(--border-hairline); }
     .form-section:last-child { padding-bottom: 0; border-bottom: 0; }
     .form-section-title { margin: 0; font-size: 16px; font-weight: 700; color: var(--text-primary); }
@@ -1462,7 +1463,7 @@
     .tpl-card.is-selected .tpl-top .ico { color: var(--sec-600); }
     .tpl-desc { font-size: 12.5px; font-weight: 500; color: var(--text-muted); }
 
-    .attach-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .attach-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; min-width: 0; max-width: 100%; }
     .attach-chip { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; border-radius: 11px; border: 0; background: var(--input-fill); font-size: 13px; font-weight: 600; color: var(--text-primary); text-align: left; }
     .attach-chip:hover { background: #E4E4E4; }
     .attach-chip.is-selected { background: var(--brand-50); box-shadow: inset 0 0 0 1.5px var(--brand-600); color: var(--brand-700); font-weight: 700; }
@@ -1979,7 +1980,7 @@
       .g-col-4 { grid-column: span 6; }
       .g-col-8 { grid-column: span 12; }
       .finexy-grid .chart-col { grid-column: span 12; }
-      .form-split { grid-template-columns: 1fr; }
+      .form-split { grid-template-columns: minmax(0, 1fr); }
       .summary-panel { position: static; }
     }
 
@@ -2100,17 +2101,24 @@
       .ml-list { display: flex; }
       .mobile-cards { display: flex; gap: 0; }
       .table-head-bar { flex-direction: column; align-items: stretch; gap: 10px; }
-      .mod-filter-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
-      .mod-filter-group .pill-search { grid-column: 1 / -1; width: 100%; min-width: 0; }
+      .mod-filter-group { display: flex; align-items: center; gap: 8px; width: 100%; flex-wrap: nowrap; }
+      .mod-filter-group .pill-search { flex: 1 1 auto; width: auto; min-width: 0; }
       .mod-filter-group .dd-filter-wrap,
+      .mod-filter-group .filter-reset-btn { display: none !important; }
       .mod-filter-group .filter-seg { width: 100%; min-width: 0; }
-      .mod-filter-group .dd-filter-btn { width: 100%; justify-content: space-between; }
-      .mod-filter-group .filter-reset-btn { grid-column: 1 / -1; justify-self: start; }
+      .mob-filter-btn { display: inline-flex !important; }
       .greeting-row .btn-pill.btn-brand { width: 100%; justify-content: center; }
       .pill-search { flex: 1; min-width: 0; width: 100%; }
       .pill-search input { width: 100%; }
-      .field-row-2, .template-grid, .attach-grid { grid-template-columns: 1fr; }
-      .form-main-card, .summary-panel { padding: 18px; }
+      .field-row-2, .template-grid, .attach-grid { grid-template-columns: minmax(0, 1fr); }
+      .form-main-card, .summary-panel { padding: 16px; min-width: 0; max-width: 100%; }
+      /* Cegah iOS Safari auto-zoom saat user mengetuk input/select/textarea di mobile */
+      input, select, textarea,
+      .soft-input, .soft-textarea, .soft-select,
+      .auth-input, .pill-search input, .mselect-btn {
+        font-size: 16px !important;
+      }
+      html, body { max-width: 100vw; overflow-x: hidden; }
       /* Seluruh form create modal tampil full-page mengikuti gaya Ajukan Surat di mobile */
       .overlay.is-open:has(.modal:not(.modal-message)) {
         padding: 0;
@@ -2313,6 +2321,9 @@
       border-radius: 12px;
       background: var(--input-fill);
       transition: background 0.14s ease;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
     }
     .upload-slot.is-filled {
       background: var(--brand-50);
@@ -2323,6 +2334,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      min-width: 0;
     }
     .upload-slot-title {
       display: inline-flex;
@@ -2331,6 +2343,14 @@
       font-size: 13px;
       font-weight: 700;
       color: var(--text-primary);
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .upload-slot-title > span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .upload-file-label {
       display: inline-flex;
@@ -2345,6 +2365,7 @@
       color: var(--brand-700);
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
     }
     .upload-file-label:hover { background: var(--surface-subtle); }
     .upload-preview-row {
@@ -2355,7 +2376,11 @@
       background: var(--surface);
       border-radius: 10px;
       padding: 7px 10px;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
     }
+    .upload-preview-row > button { flex-shrink: 0; }
     .upload-thumb {
       width: 38px;
       height: 38px;
@@ -2364,8 +2389,8 @@
       background: var(--surface-subtle);
       flex-shrink: 0;
     }
-    .upload-meta { flex: 1; min-width: 0; }
-    .upload-fname { display: block; font-size: 12.5px; font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .upload-meta { flex: 1 1 0; min-width: 0; overflow: hidden; }
+    .upload-fname { display: block; font-size: 12.5px; font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     .upload-fsize { display: block; font-size: 11.5px; font-weight: 500; color: var(--text-muted); }
 
     .modal-wide { max-width: 720px; }
@@ -2456,6 +2481,7 @@
     .detail-progress-bar.is-done { background: var(--badge-success); width: 100%; }
     .detail-progress-bar.is-progress { background: var(--badge-info); width: 66%; }
     .detail-progress-bar.is-pending { background: var(--brand-600); width: 35%; }
+    .detail-progress-bar.is-revision,
     .detail-progress-bar.is-rejected { background: var(--badge-danger); width: 100%; }
 
     .detail-body {
@@ -2509,6 +2535,7 @@
     .detail-status-txt.is-done { color: var(--badge-success); }
     .detail-status-txt.is-pending { color: var(--badge-warning); }
     .detail-status-txt.is-progress { color: var(--badge-info); }
+    .detail-status-txt.is-revision,
     .detail-status-txt.is-rejected { color: var(--badge-danger); }
 
     .detail-more-link {
@@ -2623,11 +2650,144 @@
       background: var(--surface);
       display: flex;
       align-items: center;
-      justify-content: flex-end;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 10px;
+      flex-wrap: nowrap;
       flex-shrink: 0;
     }
+    .detail-foot > .btn-pill,
+    .detail-foot > a.btn-pill {
+      flex: 1 1 0;
+      min-width: 0;
+      justify-content: center;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* Mobile filter icon button + reusable bottom-sheet filter drawer */
+    .mob-filter-btn {
+      display: none;
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border-control);
+      background: var(--surface);
+      color: var(--text-primary);
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .mob-filter-btn.is-active {
+      border-color: var(--brand-600);
+      background: var(--brand-50);
+      color: var(--brand-700);
+    }
+    .mob-filter-btn svg { width: 18px; height: 18px; }
+    .mob-filter-cnt {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--brand-600);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+    .filter-sheet-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.34);
+      backdrop-filter: blur(2px);
+      z-index: 1090;
+    }
+    .filter-sheet-backdrop.is-open { display: block; }
+    .filter-sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-height: 82dvh;
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      box-shadow: 0 -14px 44px rgba(0, 0, 0, 0.18);
+      z-index: 1100;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(105%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .filter-sheet.is-open { transform: translateY(0); }
+    .filter-sheet::before {
+      content: '';
+      display: block;
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: #D4D4D4;
+      margin: 10px auto 0;
+      flex-shrink: 0;
+    }
+    .filter-sheet-head {
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .filter-sheet-head h3 { margin: 0; font-size: 16px; font-weight: 700; color: var(--text-primary); }
+    .filter-sheet-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .fs-group { display: flex; flex-direction: column; gap: 8px; }
+    .fs-label { font-size: 12.5px; font-weight: 700; color: var(--text-secondary); }
+    .fs-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .fs-chip {
+      padding: 7px 14px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--border-control);
+      background: var(--surface);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .fs-chip.is-active {
+      border-color: var(--brand-600);
+      background: var(--brand-600);
+      color: #FFFFFF;
+    }
+    .filter-sheet-foot {
+      padding: 12px 18px max(16px, env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      gap: 10px;
+    }
+    .filter-sheet-foot > .btn-pill { flex: 1 1 0; justify-content: center; }
+
+    /* Revision alert banner inside surat detail & form */
+    .revision-banner {
+      background: var(--sec-50);
+      border: 1.5px solid var(--sec-600);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+    .revision-banner strong { color: var(--sec-800); font-size: 12.5px; }
 
     /* Compact filter toggle pills inside single-page headers (e.g. Notification Center) */
     .filter-seg {
@@ -3219,6 +3379,22 @@
     <div class="detail-foot" id="detailFoot"></div>
   </aside>
 
+  <!-- MOBILE FILTER BOTTOM-SHEET DRAWER -->
+  <div class="filter-sheet-backdrop" id="filterSheetBackdrop"></div>
+  <aside class="filter-sheet" id="filterSheet" role="dialog" aria-modal="true" aria-labelledby="filterSheetTitle">
+    <div class="filter-sheet-head">
+      <h3 id="filterSheetTitle">Filter Data</h3>
+      <button type="button" class="detail-close-btn" id="filterSheetClose" aria-label="Tutup filter">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="filter-sheet-body" id="filterSheetBody"></div>
+    <div class="filter-sheet-foot">
+      <button type="button" class="btn-pill btn-soft" id="filterSheetReset">Reset Filter</button>
+      <button type="button" class="btn-pill btn-brand" id="filterSheetApply">Terapkan</button>
+    </div>
+  </aside>
+
   <!-- MODAL (FORMS, FULL LETTER PRINT PREVIEW & DOC LIGHTBOX) -->
   <div class="overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
@@ -3663,6 +3839,7 @@
       bar.className = 'detail-progress-bar ' + (
         status === 'done' ? 'is-done' :
         status === 'progress' ? 'is-progress' :
+        status === 'revision' ? 'is-revision' :
         status === 'rejected' ? 'is-rejected' : 'is-pending'
       );
     },
@@ -3680,6 +3857,11 @@
     openDetailDrawer(item) {
       const canApprove = can('surat.approve');
       const isDone = item.status === 'done';
+      const isRevision = item.status === 'revision';
+      const curEmail = String((prof() && prof().email) || '').toLowerCase();
+      const itemEmail = String(item.applicantEmail || '').toLowerCase();
+      const isOwner = Boolean((curEmail && itemEmail && curEmail === itemEmail) || (item.actor && prof() && item.actor === prof().name));
+      const canRevise = isRevision && (isOwner || !canApprove);
       const stLabel = (STATUS_MAP[item.status] && STATUS_MAP[item.status].label) || item.status;
       const stCls = `is-${item.status || 'pending'}`;
       const atts = Array.isArray(item.attachments) ? item.attachments : [];
@@ -3699,6 +3881,12 @@
           <span class="detail-hero-lbl">Jenis Pengajuan</span>
           <h3 class="detail-hero-val">${esc(item.title)}</h3>
         </div>
+        ${isRevision ? `
+          <div class="revision-banner">
+            <strong>Perlu Revisi dari Pengurus</strong>
+            <span>${esc(item.reviewerNote || 'Mohon periksa kembali data & dokumen lampiran lalu kirim ulang.')}</span>
+          </div>
+        ` : ''}
 
         <div class="detail-kv-list">
           <div class="detail-kv-row"><span class="detail-kv-k">${ICONS.hash}Kode Pengajuan</span><span class="detail-kv-v tabular">${esc(item.id)}</span></div>
@@ -3761,7 +3949,12 @@
 
       document.getElementById('detailFoot').innerHTML = isDone
         ? `<button type="button" class="btn-pill btn-brand" id="ddPrintLetterBtn">Cetak / Simpan PDF</button>`
-        : canApprove
+        : canRevise && canApprove
+        ? `<button type="button" class="btn-pill btn-soft" id="ddReviseSubmitBtn">Revisi Surat</button>
+           <button type="button" class="btn-pill btn-brand" id="mSignApprove">Setujui &amp; Terbitkan</button>`
+        : canRevise
+        ? `<button type="button" class="btn-pill btn-brand" id="ddReviseSubmitBtn">Revisi Surat</button>`
+        : canApprove && !isRevision
         ? `<button type="button" class="btn-pill btn-danger" id="mRevise">Perlu Revisi</button>
            <button type="button" class="btn-pill btn-brand" id="mSignApprove">Setujui &amp; Terbitkan</button>`
         : '';
@@ -3782,19 +3975,56 @@
         navigate('verify');
       });
 
-      if (!isDone && canApprove) {
-        const pad = createSignaturePad(document.getElementById('sigCanvas'));
-        document.getElementById('sigClearBtn').addEventListener('click', () => pad.clear());
-
-        document.getElementById('mRevise').addEventListener('click', async () => {
-          const note = document.getElementById('revNoteInput').value.trim();
-          if (!note) { toast('Isi catatan alasan revisi terlebih dahulu.'); return; }
-          try {
-            if (GasApi.isAvailable()) await GasApi.call('apiUpdateActivityStatus', { id: item.id, kind: 'surat', status: 'progress', note });
-            item.status = 'progress'; item.reviewerNote = note;
-            closeDetailDrawer(); render(); toast(`${item.id} dikembalikan untuk revisi.`);
-          } catch (err) { toast(err.message || 'Gagal memperbarui status.'); }
+      const revSubmitBtn = document.getElementById('ddReviseSubmitBtn');
+      if (revSubmitBtn) {
+        revSubmitBtn.addEventListener('click', () => {
+          const f = state.form;
+          f.editingLetterId = item.id;
+          f.reviewerNoteBanner = item.reviewerNote || '';
+          f.template = item.templateId || 'domisili';
+          f.applicant = item.actor || '';
+          f.unit = item.loc || '';
+          f.purpose = item.note || '';
+          f.extraFields = Object.assign({}, item.extraFields || {});
+          f.mode = 'active';
+          f.errors = {};
+          const mapUploads = {};
+          const curAtts = Array.isArray(item.attachments) ? item.attachments : [];
+          curAtts.forEach((a, i) => {
+            if (!a) return;
+            const slotDef = ATTACH_OPTIONS.find((opt) => opt.id === a.slotId || opt.label === a.label) || ATTACH_OPTIONS[i] || ATTACH_OPTIONS[0];
+            if (slotDef) {
+              mapUploads[slotDef.id] = Object.assign({}, a, { slotId: slotDef.id, label: a.label || slotDef.label, isNew: false });
+            }
+          });
+          f.uploads = mapUploads;
+          closeDetailDrawer();
+          navigate('surat-baru');
         });
+      }
+
+      if (!isDone && canApprove && document.getElementById('sigCanvas')) {
+        const pad = createSignaturePad(document.getElementById('sigCanvas'));
+        const clearBtn = document.getElementById('sigClearBtn');
+        if (clearBtn) clearBtn.addEventListener('click', () => pad.clear());
+
+        const mRevBtn = document.getElementById('mRevise');
+        if (mRevBtn) {
+          mRevBtn.addEventListener('click', async () => {
+            const note = document.getElementById('revNoteInput').value.trim();
+            if (!note) { toast('Isi catatan alasan revisi terlebih dahulu.'); return; }
+            mRevBtn.disabled = true; mRevBtn.textContent = 'Menyimpan...';
+            try {
+              if (GasApi.isAvailable()) await GasApi.call('apiUpdateActivityStatus', { id: item.id, kind: 'surat', status: 'revision', note });
+              item.status = 'revision'; item.reviewerNote = note;
+              state.notifications.unshift({ id: `NTF-${Date.now()}`, module: 'surat', targetId: item.id, text: `Surat ${item.title} (${item.id}) memerlukan revisi: ${note}`, time: 'Baru saja', unread: true });
+              closeDetailDrawer(); render(); toast(`${item.id} dikembalikan untuk revisi warga.`);
+            } catch (err) {
+              toast(err.message || 'Gagal memperbarui status.');
+              mRevBtn.disabled = false; mRevBtn.textContent = 'Perlu Revisi';
+            }
+          });
+        }
 
         document.getElementById('mSignApprove').addEventListener('click', async () => {
           if (pad.isEmpty()) { toast('Bubuhkan tanda tangan digital terlebih dahulu.'); return; }
@@ -3952,7 +4182,7 @@
         </section>
       `;
       document.getElementById('detailFoot').innerHTML = `
-        ${canReset ? `<button type="button" class="btn-pill btn-soft" id="ddResetPwBtn" style="color:var(--sec-800);">${ICONS.key}<span>Reset Password</span></button>` : ''}
+        ${canReset ? `<button type="button" class="btn-pill btn-soft" id="ddResetPwBtn">${ICONS.key}<span>Reset Password</span></button>` : ''}
         ${(can('warga.manage') && onEdit) ? `<button type="button" class="btn-pill btn-brand" id="ddEditMemberBtn">Edit Data Warga</button>` : ''}`;
       document.getElementById('detailBackdrop').classList.add('is-open');
       document.getElementById('detailDrawer').classList.add('is-open');
@@ -5449,6 +5679,104 @@
             render();
           });
         });
+
+        // Mobile filter icon button + bottom-sheet drawer (auto-attached to every .mod-filter-group with dropdowns)
+        const filterIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>';
+        document.querySelectorAll('.mod-filter-group').forEach((grp) => {
+          const oldBtn = grp.querySelector('.mob-filter-btn');
+          if (oldBtn) oldBtn.remove();
+          const wraps = Array.from(grp.querySelectorAll('.dd-filter-wrap'));
+          if (!wraps.length) return;
+          const activeCnt = wraps.filter((w) => {
+            const b = w.querySelector('[data-flt-dd-btn]');
+            return b && b.classList.contains('is-filtered');
+          }).length;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mob-filter-btn' + (activeCnt ? ' is-active' : '');
+          btn.setAttribute('aria-label', 'Buka filter data');
+          btn.innerHTML = filterIconSvg + (activeCnt ? `<span class="mob-filter-cnt">${activeCnt}</span>` : '');
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            FilterUi.openMobileSheet(grp);
+          });
+          grp.appendChild(btn);
+        });
+      },
+      openMobileSheet(grp) {
+        const sheet = document.getElementById('filterSheet');
+        const backdrop = document.getElementById('filterSheetBackdrop');
+        const body = document.getElementById('filterSheetBody');
+        const resetBtn = document.getElementById('filterSheetReset');
+        const applyBtn = document.getElementById('filterSheetApply');
+        const closeBtn = document.getElementById('filterSheetClose');
+        if (!sheet || !backdrop || !body) return;
+
+        const wraps = Array.from(grp.querySelectorAll('.dd-filter-wrap'));
+        const pending = {};
+        const groups = wraps.map((w) => {
+          const btnEl = w.querySelector('[data-flt-dd-btn]');
+          const key = btnEl ? btnEl.dataset.fltDdBtn : '';
+          const rawLabel = btnEl ? (btnEl.querySelector('span')?.textContent || key) : key;
+          const label = rawLabel.split(':')[0].trim();
+          const opts = Array.from(w.querySelectorAll('[data-flt-opt-key]')).map((o) => ({
+            val: o.dataset.fltOptVal,
+            text: o.querySelector('span')?.textContent || o.textContent.trim(),
+            pg: o.dataset.fltPg || '',
+            active: o.classList.contains('is-active')
+          }));
+          const activeOpt = opts.find((o) => o.active) || opts[0];
+          pending[key] = { val: activeOpt ? activeOpt.val : 'all', pg: activeOpt ? activeOpt.pg : '' };
+          return { key, label, opts };
+        });
+
+        const drawSheet = () => {
+          body.innerHTML = groups.map((g) => `
+            <div class="fs-group">
+              <div class="fs-label">${esc(g.label)}</div>
+              <div class="fs-chips">
+                ${g.opts.map((o) => `<button type="button" class="fs-chip ${pending[g.key].val === o.val ? 'is-active' : ''}" data-fs-key="${esc(g.key)}" data-fs-val="${esc(o.val)}" data-fs-pg="${esc(o.pg)}">${esc(o.text)}</button>`).join('')}
+              </div>
+            </div>
+          `).join('');
+          body.querySelectorAll('[data-fs-key]').forEach((chip) => {
+            chip.addEventListener('click', () => {
+              pending[chip.dataset.fsKey] = { val: chip.dataset.fsVal, pg: chip.dataset.fsPg || '' };
+              drawSheet();
+            });
+          });
+        };
+        drawSheet();
+
+        const closeSheet = () => {
+          sheet.classList.remove('is-open');
+          backdrop.classList.remove('is-open');
+        };
+        backdrop.onclick = closeSheet;
+        closeBtn.onclick = closeSheet;
+        resetBtn.onclick = () => {
+          groups.forEach((g) => {
+            if (g.key === 'auditFilter') state.auditFilter = 'all';
+            else state.filters[g.key] = 'all';
+            const pg = pending[g.key]?.pg;
+            if (pg && state.pagination[pg]) state.pagination[pg].page = 1;
+          });
+          closeSheet();
+          render();
+        };
+        applyBtn.onclick = () => {
+          groups.forEach((g) => {
+            const p = pending[g.key];
+            if (g.key === 'auditFilter') state.auditFilter = p.val;
+            else state.filters[g.key] = p.val;
+            if (p.pg && state.pagination[p.pg]) state.pagination[p.pg].page = 1;
+          });
+          closeSheet();
+          render();
+        };
+
+        backdrop.classList.add('is-open');
+        sheet.classList.add('is-open');
       }
     };
     const prof = () => PROFILES[state.profileKey];
@@ -5457,6 +5785,7 @@
     const STATUS_MAP = {
       pending:  { label: 'Menunggu', cls: 'pb-warning' },
       progress: { label: 'Dalam Proses', cls: 'pb-info' },
+      revision: { label: 'Perlu Revisi', cls: 'pb-danger' },
       done:     { label: 'Selesai', cls: 'pb-success' },
       rejected: { label: 'Ditolak', cls: 'pb-danger' }
     };
@@ -6060,8 +6389,9 @@
     }
 
     function renderSuratForm() {
-      if (typeof AuthViews !== 'undefined') AuthViews.applyProfileToLetterForm(false);
       const f = state.form;
+      const isRevision = Boolean(f.editingLetterId);
+      if (!isRevision && typeof AuthViews !== 'undefined') AuthViews.applyProfileToLetterForm(false);
       const tpl = LETTER_TEMPLATES.find((t) => t.id === f.template) || LETTER_TEMPLATES[0];
       const extraDefs = (typeof LETTER_EXTRA_FIELDS !== 'undefined' && LETTER_EXTRA_FIELDS[f.template]) || [];
       const uploadedCount = Object.keys(f.uploads || {}).length;
@@ -6075,11 +6405,17 @@
             <span>/</span>
             <span>Surat-Menyurat</span>
             <span>/</span>
-            <strong>Ajukan Surat Baru</strong>
+            <strong>${isRevision ? `Revisi ${esc(f.editingLetterId)}` : 'Ajukan Surat Baru'}</strong>
           </div>
-          <h1 class="form-page-title">Ajukan Surat Baru</h1>
-          <p class="form-page-sub">Lengkapi informasi permohonan surat pengantar RT 05 di bawah ini</p>
+          <h1 class="form-page-title">${isRevision ? `Revisi Pengajuan Surat · ${esc(f.editingLetterId)}` : 'Ajukan Surat Baru'}</h1>
+          <p class="form-page-sub">${isRevision ? 'Perbaiki data atau dokumen yang diminta pengurus, lalu kirim ulang pengajuan.' : 'Lengkapi informasi permohonan surat pengantar RT 05 di bawah ini'}</p>
         </div>
+        ${isRevision ? `
+          <div class="revision-banner" style="margin-bottom:14px;">
+            <strong>Catatan Approver (Alasan Revisi)</strong>
+            <span>${esc(f.reviewerNoteBanner || 'Mohon periksa kembali data dan dokumen lampiran Anda.')}</span>
+          </div>
+        ` : ''}
 
         <form class="form-split" id="suratForm" novalidate>
           <div class="form-main-card">
@@ -6214,7 +6550,7 @@
             </div>
 
             <div class="sum-actions">
-              <button type="submit" class="btn-pill btn-brand btn-pill-lg">${f.mode === 'active' ? 'Ajukan Surat' : 'Simpan Draft'}</button>
+              <button type="submit" class="btn-pill btn-brand btn-pill-lg">${f.editingLetterId ? 'Kirim Ulang Revisi' : (f.mode === 'active' ? 'Ajukan Surat' : 'Simpan Draft')}</button>
               <button type="button" class="btn-pill btn-soft btn-pill-lg" id="cancelSuratBtn">Batal</button>
             </div>
           </aside>
@@ -6336,6 +6672,7 @@
         const s = String(label || '').toLowerCase();
         if (s.includes('selesai') || s.includes('lunas') || s.includes('baik') || s.includes('tetap') || s.includes('disetujui')) return 'is-in';
         if (s.includes('proses')) return 'is-info';
+        if (s.includes('revisi')) return 'is-out';
         if (s.includes('menunggu') || s.includes('tolak') || s.includes('servis') || s.includes('perbaikan') || s.includes('kontrak')) return 'is-warn';
         return 'is-out';
       };
@@ -6408,7 +6745,7 @@
             sub = [mainSub(tds[1]), txt(tds[4])].filter(Boolean).join(' · ');
             rightTop = badgeHtml(tds[5]);
             rightBottom = esc(txt(tds[2]).slice(-6) ? `KK ···${txt(tds[2]).slice(-6)}` : '');
-            inlineActionBtn = tds[6] ? tds[6].querySelector('button') : null;
+            inlineActionBtn = null;
           } else if (key.includes('nik / no. kk')) {
             // Data Warga (Daftar Jiwa): [ID, Nama & Hubungan, NIK / KK, TTL, Pekerjaan, Blok/Hunian, Aksi]
             const st = mainSub(tds[5]) || txt(tds[5]);
@@ -6625,7 +6962,8 @@
                 name: file.name,
                 mime: mimeType,
                 sizeKb: Math.max(1, Math.round(approxBytes / 1024)),
-                dataUrl
+                dataUrl,
+                isNew: true
               };
               f.errors['up_' + inp.dataset.uploadSlot] = '';
               render();
@@ -6680,7 +7018,12 @@
       document.getElementById('chkNotif').addEventListener('change', (e) => { f.notifStatus = e.target.checked; });
       document.getElementById('chkEmail').addEventListener('change', (e) => { f.copyEmail = e.target.checked; });
       document.getElementById('chkTruth').addEventListener('change', (e) => { f.confirmTruth = e.target.checked; });
-      document.getElementById('cancelSuratBtn').addEventListener('click', () => navigate('dashboard'));
+      document.getElementById('cancelSuratBtn').addEventListener('click', () => {
+        const wasRev = Boolean(f.editingLetterId);
+        f.editingLetterId = ''; f.reviewerNoteBanner = '';
+        if (wasRev) { state.subTab.administrasi = 'surat'; navigate('administrasi'); }
+        else navigate('dashboard');
+      });
       document.getElementById('suratForm').addEventListener('submit', async (e) => {
         e.preventDefault(); f.errors = {};
         if (!f.applicant.trim()) f.errors.applicant = 'Nama pemohon wajib diisi.';
@@ -6720,8 +7063,45 @@
           copyEmail: f.copyEmail
         };
 
+        const isRevisionSubmit = Boolean(f.editingLetterId);
         try {
           let created;
+          if (isRevisionSubmit) {
+            const revPayload = Object.assign({}, payload, { id: f.editingLetterId, mode: 'active' });
+            if (GasApi.isAvailable()) {
+              created = await GasApi.call('apiResubmitLetter', revPayload);
+            } else {
+              const tpl = LETTER_TEMPLATES.find((t) => t.id === f.template) || LETTER_TEMPLATES[0];
+              created = {
+                id: f.editingLetterId,
+                kind: 'surat',
+                templateId: f.template,
+                title: tpl.title,
+                actor: payload.applicant,
+                loc: payload.unit,
+                status: 'pending',
+                reviewerNote: '',
+                date: '23 Des 2026',
+                note: payload.purpose,
+                extraFields: payload.extraFields,
+                attachments: uploadsArr
+              };
+            }
+            const exIdx = state.activities.findIndex((x) => x.id === f.editingLetterId);
+            if (exIdx >= 0) state.activities[exIdx] = Object.assign(state.activities[exIdx], created);
+            else state.activities.unshift(created);
+            state.notifications.unshift({ id: `NTF-${Date.now()}`, module: 'surat', targetId: created.id, text: `Revisi ${created.id} (${created.title}) berhasil dikirim ulang untuk ditinjau pengurus.`, time: 'Baru saja', unread: true });
+            f.editingLetterId = ''; f.reviewerNoteBanner = ''; f.purpose = ''; f.extraFields = {}; f.uploads = {};
+            state.subTab.administrasi = 'surat';
+            navigate('administrasi');
+            showSuccessModal({
+              title: 'Revisi Surat Terkirim',
+              subtitle: 'Status surat kembali menjadi Menunggu',
+              message: `Revisi surat ${created.id} berhasil dikirim ulang beserta ${uploadsArr.length} dokumen lampiran dan sedang menunggu peninjauan ulang pengurus RT.`,
+              buttonText: 'Lihat Daftar Surat'
+            });
+            return;
+          }
           if (GasApi.isAvailable()) {
             created = await GasApi.call('apiSubmitLetter', payload);
           } else {
@@ -7679,7 +8059,7 @@
               <div class="mod-filter-group">
                 ${FilterUi.search('suratSearch', 'suratQ', 'Cari kode, nama, blok...', 'surat')}
                 ${FilterUi.dropdown('suratStatus', 'Status', [
-                  { value: 'all', label: 'Semua' }, { value: 'pending', label: 'Menunggu' }, { value: 'progress', label: 'Dalam Proses' }, { value: 'done', label: 'Selesai' }, { value: 'rejected', label: 'Ditolak' }
+                  { value: 'all', label: 'Semua' }, { value: 'pending', label: 'Menunggu' }, { value: 'progress', label: 'Dalam Proses' }, { value: 'revision', label: 'Perlu Revisi' }, { value: 'done', label: 'Selesai' }, { value: 'rejected', label: 'Ditolak' }
                 ], 'surat')}
                 ${FilterUi.dropdown('suratType', 'Jenis', [
                   { value: 'all', label: 'Semua' }, { value: 'domisili', label: 'Domisili' }, { value: 'usaha', label: 'Usaha' }, { value: 'skck', label: 'SKCK' }, { value: 'lainnya', label: 'Lainnya' }
@@ -7699,9 +8079,11 @@
                     <td class="tabular" style="white-space:nowrap;">${esc(l.date)}</td>
                     <td>${canApprove && l.status === 'pending'
                       ? `<button type="button" class="btn-pill btn-brand btn-pill-sm" data-detail="${esc(l.id)}">Tinjau &amp; TTD</button>`
-                      : (l.status === 'done'
-                        ? `<button type="button" class="btn-pill btn-soft btn-pill-sm" data-print-letter="${esc(l.id)}">Cetak PDF</button>`
-                        : '<span style="font-size:12px;color:var(--text-muted);">—</span>')}</td>
+                      : (l.status === 'revision'
+                        ? `<button type="button" class="btn-pill btn-danger btn-pill-sm" data-detail="${esc(l.id)}">Revisi</button>`
+                        : (l.status === 'done'
+                          ? `<button type="button" class="btn-pill btn-soft btn-pill-sm" data-print-letter="${esc(l.id)}">Cetak PDF</button>`
+                          : '<span style="font-size:12px;color:var(--text-muted);">—</span>'))}</td>
                   </tr>`).join('')}
                 </tbody>
               </table>
@@ -7714,7 +8096,12 @@
     bindAdministrasi() {
       this.bindSubnav();
       const osf = document.getElementById('openSuratFormBtn');
-      if (osf) osf.addEventListener('click', () => navigate('surat-baru'));
+      if (osf) osf.addEventListener('click', () => {
+        state.form.editingLetterId = '';
+        state.form.reviewerNoteBanner = '';
+        state.form.errors = {};
+        navigate('surat-baru');
+      });
       document.querySelectorAll('[data-detail]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); openDetailModal(b.dataset.detail); }));
       document.querySelectorAll('[data-print-letter]').forEach((b) => b.addEventListener('click', (e) => {
         e.stopPropagation();
