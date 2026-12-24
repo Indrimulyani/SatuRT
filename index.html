@@ -4885,7 +4885,6 @@
       return `
         <div class="greeting-row">
           <div>
-            <div class="inline-breadcrumb"><button type="button" id="profBackDash">${ICONS.back}<span>Dashboard</span></button><span>/</span><strong>Profil Akun</strong></div>
             <h1 class="greeting-title">Profil Akun</h1>
             <p class="greeting-sub">Data pribadi di bawah otomatis digunakan saat Anda mengajukan Surat-Menyurat.</p>
           </div>
@@ -4956,7 +4955,8 @@
     bindProfil() {
       const pfFormEl = document.getElementById('profileForm');
       if (pfFormEl && typeof enhanceModalSelects === 'function') enhanceModalSelects(pfFormEl);
-      document.getElementById('profBackDash').addEventListener('click', () => navigate('dashboard'));
+      const pbd = document.getElementById('profBackDash');
+      if (pbd) pbd.addEventListener('click', () => navigate('dashboard'));
       document.getElementById('profGoSuratBtn').addEventListener('click', () => { this.applyProfileToLetterForm(true); navigate('surat-baru'); });
       document.getElementById('profGoSecBtn').addEventListener('click', () => navigate('keamanan'));
       document.getElementById('profileForm').addEventListener('submit', async (e) => {
@@ -5015,7 +5015,6 @@
       return `
         <div class="greeting-row">
           <div>
-            <div class="inline-breadcrumb"><button type="button" id="secBackDash">${ICONS.back}<span>Dashboard</span></button><span>/</span><strong>Keamanan</strong></div>
             <h1 class="greeting-title">Keamanan Akun</h1>
             <p class="greeting-sub">Kelola password, sesi login aktif, dan ringkasan akses akun Anda.</p>
           </div>
@@ -5077,7 +5076,8 @@
     },
 
     bindKeamanan() {
-      document.getElementById('secBackDash').addEventListener('click', () => navigate('dashboard'));
+      const sbd = document.getElementById('secBackDash');
+      if (sbd) sbd.addEventListener('click', () => navigate('dashboard'));
       document.getElementById('secLogoutBtn').addEventListener('click', () => this.logout());
       document.querySelectorAll('[data-sec-toggle]').forEach((b) => {
         b.addEventListener('click', () => {
@@ -7852,8 +7852,9 @@
       return state.subTab[groupKey];
     },
 
-    modCrumb(groupLabel, subLabel) {
-      return `<div class="inline-breadcrumb"><span>${esc(groupLabel)}</span><span>/</span><strong>${esc(subLabel)}</strong></div>`;
+    modCrumb() {
+      // Breadcrumb hanya ditampilkan pada halaman create (form), bukan halaman sub-modul
+      return '';
     },
 
     subnav(groupKey, tabs) {
